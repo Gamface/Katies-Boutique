@@ -100,7 +100,7 @@ export interface DataProvider {
     list(opts?: { search?: string; limit?: number }): Promise<Customer[]>;
   };
   subscribers: {
-    subscribe(input: { email: string; source: string; tags: string[]; consentText: string }): Promise<SubscribeResult>;
+    subscribe(input: { email: string; source: string; tags: string[]; consentText: string; consentIp?: string | null }): Promise<SubscribeResult>;
     confirm(token: string): Promise<Subscriber | null>;
     unsubscribe(email: string): Promise<boolean>;
     list(opts?: { status?: SubscriberStatus; limit?: number }): Promise<Subscriber[]>;

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limitRequest } from "@/lib/rate-limit";
 import type { BlogPost } from "@/lib/blog";
 import { getDataProvider } from "@/lib/providers";
 import { authenticateAgent, hasScope } from "@/lib/agent-auth";
@@ -6,6 +7,8 @@ import { authenticateAgent, hasScope } from "@/lib/agent-auth";
 export async function GET(request: Request, { params }: { params: { id: string } }) {
   const auth = await authenticateAgent(request);
   if (!auth.ok || !hasScope(auth.key, "blog:read")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = limitRequest(request, "agent-read", 120, 60 * 60 * 1000, auth.key.id);
+  if (limited) return limited;
   const post = await getDataProvider().blog.getBySlug(params.id, { includeUnpublished: true });
   if (!post) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ post });
@@ -14,6 +17,8 @@ export async function GET(request: Request, { params }: { params: { id: string }
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
   const auth = await authenticateAgent(request);
   if (!auth.ok || !hasScope(auth.key, "blog:write")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = limitRequest(request, "agent-write", 30, 60 * 60 * 1000, auth.key.id);
+  if (limited) return limited;
   const db = getDataProvider();
   const current = await db.blog.getBySlug(params.id, { includeUnpublished: true });
   if (!current) return NextResponse.json({ error: "Not found" }, { status: 404 });

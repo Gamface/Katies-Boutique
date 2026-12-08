@@ -1,6 +1,7 @@
 import "server-only";
 import { timingSafeEqual } from "crypto";
 import { getDataProvider, type AgentKey } from "@/lib/providers";
+import { clientIp } from "@/lib/rate-limit";
 
 function safeEqual(a: string, b: string) {
   const x = Buffer.from(a);
@@ -18,6 +19,9 @@ export async function authenticateAgent(request: Request): Promise<{ ok: true; k
   const header = request.headers.get("authorization") || "";
   const raw = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
   const envKey = process.env.AGENT_API_KEY;
+  const ip = clientIp(request);
+  // Lock out an IP after 20 bad keys in 10 minutes (brute-force guard).
+  if (lockedOut(ip)) return { ok: false };
 
   if (raw) {
     if (envKey && safeEqual(raw, envKey)) return { ok: true, key: { id: "env", name: "AGENT_API_KEY", scopes: ["blog:read", "blog:write"] } };
@@ -27,6 +31,7 @@ export async function authenticateAgent(request: Request): Promise<{ ok: true; k
     } catch (err) {
       console.error("[agent-auth] key lookup failed", err);
     }
+    recordFailure(ip);
     return { ok: false };
   }
   if (!envKey && process.env.NODE_ENV !== "production") return { ok: true, key: { id: "dev", name: "dev-unprotected", scopes: ["blog:read", "blog:write"] } };
@@ -34,3 +39,15 @@ export async function authenticateAgent(request: Request): Promise<{ ok: true; k
 }
 
 export const hasScope = (key: AgentKey, scope: string) => key.scopes.includes(scope);
+
+const failCounts = new Map<string, { count: number; resetAt: number }>();
+function recordFailure(ip: string) {
+  const now = Date.now();
+  const f = failCounts.get(ip);
+  if (!f || f.resetAt <= now) failCounts.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 });
+  else f.count += 1;
+}
+function lockedOut(ip: string) {
+  const f = failCounts.get(ip);
+  return Boolean(f && f.resetAt > Date.now() && f.count >= 20);
+}

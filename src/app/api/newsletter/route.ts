@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp, limitRequest } from "@/lib/rate-limit";
 import { getDataProvider } from "@/lib/providers";
 import { sendEmail } from "@/lib/providers/email";
 import { confirmUrl, NEWSLETTER_CONSENT_TEXT, unsubscribeUrl } from "@/lib/newsletter";
@@ -9,6 +10,8 @@ import { site } from "@/lib/site";
 const ALLOWED_TAGS = new Set(["newsletter", "walkin-restock-alerts", "signup", "booking", "shop"]);
 
 export async function POST(request: Request) {
+  const limited = limitRequest(request, "newsletter", 5);
+  if (limited) return limited;
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -19,13 +22,14 @@ export async function POST(request: Request) {
 
   const email = str(body.email, 254).toLowerCase();
   if (!isEmail(email)) return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+  if (body.consent !== true) return NextResponse.json({ error: "Please tick the box to agree to receive emails." }, { status: 400 });
   const source = str(body.source || "website", 64);
   const tags = (Array.isArray(body.tags) ? body.tags.map((t) => str(t, 40)) : ["newsletter"]).filter((t) => ALLOWED_TAGS.has(t));
   if (!tags.includes("newsletter")) tags.unshift("newsletter");
 
   try {
     const db = getDataProvider();
-    const { confirmToken, subscriber } = await db.subscribers.subscribe({ email, source, tags, consentText: NEWSLETTER_CONSENT_TEXT });
+    const { confirmToken, subscriber } = await db.subscribers.subscribe({ email, source, tags, consentText: NEWSLETTER_CONSENT_TEXT, consentIp: clientIp(request) });
     if (confirmToken) {
       const link = confirmUrl(confirmToken);
       await sendEmail({

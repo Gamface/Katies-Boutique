@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getDataProvider } from "@/lib/providers";
 import { siteUrl } from "@/lib/providers/email";
-import { NEWSLETTER_CONSENT_TEXT } from "@/lib/newsletter";
 import { isEmail } from "@/lib/validate";
 
 const NOT_CONFIGURED = "Accounts aren't switched on yet. Please call us to book or reserve.";
@@ -43,7 +42,7 @@ export async function signUpAction(formData: FormData) {
 
   if (formData.get("newsletter")) {
     await getDataProvider()
-      .subscribers.subscribe({ email, source: "signup", tags: ["newsletter", "signup"], consentText: NEWSLETTER_CONSENT_TEXT })
+      .subscribers.subscribe({ email, source: "signup", tags: ["newsletter", "signup"], consentText: "Signup form: Send me hair tips, promos, and new arrivals." })
       .catch((e) => console.error("[signup] newsletter opt-in failed", e));
   }
   redirect(`/login?notice=${encodeURIComponent("Check your email to confirm your account, then sign in.")}`);

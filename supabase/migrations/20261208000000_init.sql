@@ -134,6 +134,7 @@ create table if not exists public.newsletter_subscribers (
   tags text[] not null default '{}',
   consent_at timestamptz not null default now(),
   consent_text text not null,
+  consent_ip text, -- request IP at signup, kept as proof of consent
   confirm_token text unique,
   confirmed_at timestamptz,
   unsubscribed_at timestamptz,

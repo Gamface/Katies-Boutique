@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limitRequest } from "@/lib/rate-limit";
 import type { BlogPost } from "@/lib/blog";
 import { getDataProvider } from "@/lib/providers";
 import { authenticateAgent, hasScope } from "@/lib/agent-auth";
@@ -8,6 +9,8 @@ const STATUSES = ["draft", "review", "scheduled", "published"];
 export async function GET(request: Request) {
   const auth = await authenticateAgent(request);
   if (!auth.ok || !hasScope(auth.key, "blog:read")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = limitRequest(request, "agent-read", 120, 60 * 60 * 1000, auth.key.id);
+  if (limited) return limited;
   const status = new URL(request.url).searchParams.get("status");
   const items = await getDataProvider().blog.list(status && STATUSES.includes(status) ? { status: status as BlogPost["status"] } : {});
   return NextResponse.json({ items, count: items.length });
@@ -16,6 +19,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const auth = await authenticateAgent(request);
   if (!auth.ok || !hasScope(auth.key, "blog:write")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = limitRequest(request, "agent-write", 30, 60 * 60 * 1000, auth.key.id);
+  if (limited) return limited;
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -24,6 +29,7 @@ export async function POST(request: Request) {
   }
   const title = String(body.title || "").trim().slice(0, 200);
   if (!title) return NextResponse.json({ error: "title is required" }, { status: 400 });
+  if (!body.body && !body.content) return NextResponse.json({ error: "body (or content) is required" }, { status: 400 });
   const slug = String(body.slug || title)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -40,7 +46,11 @@ export async function POST(request: Request) {
     author: String(body.author || "Katie's Hair Boutique").slice(0, 80),
     status: "draft", // safety: agent-created content always starts as a draft
     tags: Array.isArray(body.tags) ? body.tags.map(String).slice(0, 12) : [],
-    body: (Array.isArray(body.body) ? body.body.map(String) : [String(body.body || "")]).filter(Boolean).slice(0, 60),
+    // Accepts `body` as an array of paragraphs, or `body`/`content` as one string split on blank lines.
+    body: (Array.isArray(body.body) ? body.body.map(String) : String(body.body || body.content || "").split(/\n\s*\n/))
+      .map((p: string) => p.trim())
+      .filter(Boolean)
+      .slice(0, 60),
     source: "agent",
   };
   try {

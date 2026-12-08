@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limitRequest } from "@/lib/rate-limit";
 import { getDataProvider } from "@/lib/providers";
 import { sendEmail } from "@/lib/providers/email";
 import { followUpDueAt, formatTime, isBookableDate, resolveSelection, slotsForDate, stylistOptions } from "@/lib/booking";
@@ -6,6 +7,8 @@ import { isBot, isEmail, optStr, phone, str } from "@/lib/validate";
 import { site } from "@/lib/site";
 
 export async function POST(request: Request) {
+  const limited = limitRequest(request, "bookings", 5);
+  if (limited) return limited;
   let body: Record<string, unknown>;
   try {
     body = await request.json();

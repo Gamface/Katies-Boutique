@@ -69,8 +69,8 @@ export default function GalleryPage() {
       </div>
 
       <div className="mt-10 flex flex-wrap gap-4">
-        <a href={site.socials.instagram} target="_blank" rel="noreferrer" className="btn-primary">Follow on Instagram</a>
-        <a href={site.socials.tiktok} target="_blank" rel="noreferrer" className="btn-outline">See TikTok</a>
+        {site.socials.instagram && <a href={site.socials.instagram} target="_blank" rel="noreferrer" className="btn-primary">Follow on Instagram</a>}
+        {site.socials.tiktok && <a href={site.socials.tiktok} target="_blank" rel="noreferrer" className="btn-outline">See TikTok</a>}
         <Link href="/review" className="btn-outline">Leave a Google Review</Link>
       </div>
     </div>

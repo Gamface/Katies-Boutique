@@ -57,7 +57,8 @@ export const memoryProvider: DataProvider = {
     },
   },
   subscribers: {
-    async subscribe({ email, source, tags, consentText }) {
+    async subscribe({ email, source, tags, consentText, consentIp: _ip }) {
+      void _ip; // memory mode does not keep IPs
       const s = store();
       const e = normalizeEmail(email);
       const existing = s.subscribers.find((x) => x.email === e);

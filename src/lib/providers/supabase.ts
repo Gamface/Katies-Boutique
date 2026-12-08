@@ -146,7 +146,7 @@ export const supabaseProvider: DataProvider = {
     },
   },
   subscribers: {
-    async subscribe({ email, source, tags, consentText }) {
+    async subscribe({ email, source, tags, consentText, consentIp = null }) {
       const e = normalizeEmail(email);
       const customer = await upsertCustomer({ email: e, source, tags });
       const existing = check(await db().from("newsletter_subscribers").select("*").eq("email", e).maybeSingle()) as Row | null;
@@ -155,7 +155,7 @@ export const supabaseProvider: DataProvider = {
         let token: string | null = existing.status === "pending_confirmation" ? existing.confirm_token : null;
         if (existing.status === "unsubscribed") {
           token = newToken();
-          Object.assign(patch, { status: "pending_confirmation", confirm_token: token, consent_at: new Date().toISOString(), consent_text: consentText, unsubscribed_at: null });
+          Object.assign(patch, { status: "pending_confirmation", confirm_token: token, consent_at: new Date().toISOString(), consent_text: consentText, consent_ip: consentIp, unsubscribed_at: null });
         }
         const row = check(await db().from("newsletter_subscribers").update(patch).eq("id", existing.id).select("*").single());
         return { subscriber: toSubscriber(row), confirmToken: token, created: false };
@@ -164,7 +164,7 @@ export const supabaseProvider: DataProvider = {
       const row = check(
         await db()
           .from("newsletter_subscribers")
-          .insert({ email: e, source, tags, consent_text: consentText, confirm_token: token, customer_id: customer.id })
+          .insert({ email: e, source, tags, consent_text: consentText, consent_ip: consentIp, confirm_token: token, customer_id: customer.id })
           .select("*")
           .single(),
       );
