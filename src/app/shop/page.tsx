@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { products } from "@/lib/data";
 import type { Metadata } from "next";
+import { AddToReserve } from "@/components/add-to-reserve";
 
 export const metadata: Metadata = {
   title: "Beauty Supplies",
@@ -16,7 +17,7 @@ export default function ShopPage() {
       <p className="eyebrow">In-Store Beauty Supply Showcase</p>
       <h1 className="section-title mt-4">Beauty supplies you can trust.</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-espresso/70">
-        Salon-grade brands and quality hair, ready for pickup at 1071 Portland Ave. Reserve before your appointment for <strong>$0 shipping</strong> and no extra store run.
+        Salon-grade brands and quality hair, ready for pickup at 1071 Portland Ave. Reserve before your appointment for <strong>$0 shipping</strong> and no extra store run. <Link href="/cart" className="font-semibold text-clay underline">View cart →</Link>
       </p>
 
       {categories.map((cat) => (
@@ -39,7 +40,10 @@ export default function ShopPage() {
                   {p.stylistPick && <p className="mt-3 text-xs leading-5 text-clay"><span className="font-semibold">Stylist tip:</span> {p.stylistPick}</p>}
                   <div className="mt-4 flex items-center justify-between">
                     <span className="font-semibold text-espresso">{p.price}</span>
-                    <span className="text-sm font-semibold text-clay">View →</span>
+                    <span className="flex items-center gap-4">
+                      <AddToReserve compact productSlug={p.slug} name={p.name} priceLabel={p.price} />
+                      <span className="text-sm font-semibold text-clay">View →</span>
+                    </span>
                   </div>
                 </div>
               </Link>

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getAllPosts } from "@/lib/blog";
+import { getAllPosts } from "@/lib/blog-data";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = { title: "Haircare Blog" };
 
-export default function BlogPage() {
-  const posts = getAllPosts();
+export default async function BlogPage() {
+  const posts = await getAllPosts();
   return (
     <div className="container-shell py-14 sm:py-20">
       <p className="eyebrow">Healthy Hair Blog</p>

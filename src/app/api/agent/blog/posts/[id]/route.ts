@@ -1,35 +1,39 @@
 import { NextResponse } from "next/server";
-import { seedPosts, type BlogPost } from "@/lib/blog";
-
-const posts: BlogPost[] = [...seedPosts];
-
-function authorized(request: Request) {
-  const key = process.env.AGENT_API_KEY;
-  if (!key) return true;
-  return (request.headers.get("authorization") || "") === `Bearer ${key}`;
-}
+import { limitRequest } from "@/lib/rate-limit";
+import type { BlogPost } from "@/lib/blog";
+import { getDataProvider } from "@/lib/providers";
+import { authenticateAgent, hasScope } from "@/lib/agent-auth";
 
 export async function GET(request: Request, { params }: { params: { id: string } }) {
-  if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const post = posts.find((p) => p.slug === params.id);
+  const auth = await authenticateAgent(request);
+  if (!auth.ok || !hasScope(auth.key, "blog:read")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = limitRequest(request, "agent-read", 120, 60 * 60 * 1000, auth.key.id);
+  if (limited) return limited;
+  const post = await getDataProvider().blog.getBySlug(params.id, { includeUnpublished: true });
   if (!post) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ post });
 }
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const idx = posts.findIndex((p) => p.slug === params.id);
-  if (idx < 0) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const body = await request.json().catch(() => ({}));
-  const current = posts[idx];
-  posts[idx] = {
-    ...current,
-    ...("title" in body ? { title: String(body.title) } : {}),
-    ...("excerpt" in body ? { excerpt: String(body.excerpt) } : {}),
-    ...("body" in body ? { body: Array.isArray(body.body) ? body.body.map(String) : [String(body.body)] } : {}),
-    ...("tags" in body ? { tags: Array.isArray(body.tags) ? body.tags.map(String) : current.tags } : {}),
-    // status changes are restricted in production; keep draft/review here.
-    ...("status" in body && ["draft", "review"].includes(String(body.status)) ? { status: body.status as BlogPost["status"] } : {}),
-  };
-  return NextResponse.json({ ok: true, post: posts[idx] });
+  const auth = await authenticateAgent(request);
+  if (!auth.ok || !hasScope(auth.key, "blog:write")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = limitRequest(request, "agent-write", 30, 60 * 60 * 1000, auth.key.id);
+  if (limited) return limited;
+  const db = getDataProvider();
+  const current = await db.blog.getBySlug(params.id, { includeUnpublished: true });
+  if (!current) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (current.status === "published") return NextResponse.json({ error: "Published posts can only be edited by staff." }, { status: 403 });
+
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const patch: Partial<BlogPost> = {};
+  if ("title" in body) patch.title = String(body.title).slice(0, 200);
+  if ("excerpt" in body) patch.excerpt = String(body.excerpt).slice(0, 300);
+  if ("body" in body) patch.body = Array.isArray(body.body) ? body.body.map(String) : [String(body.body)];
+  if ("tags" in body && Array.isArray(body.tags)) patch.tags = body.tags.map(String).slice(0, 12);
+  // Agents may only move between draft and review. Publishing requires a human (see ./publish).
+  if ("status" in body && ["draft", "review"].includes(String(body.status))) patch.status = body.status as BlogPost["status"];
+
+  const post = await db.blog.update(params.id, patch);
+  await db.audit.log({ actorType: "agent", actorId: auth.key.id, action: "blog.update", entity: "blog_post", entityId: params.id, payload: { fields: Object.keys(patch) } });
+  return NextResponse.json({ ok: true, post });
 }

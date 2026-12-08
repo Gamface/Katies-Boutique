@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { products } from "@/lib/data";
+import { site } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://katieshairboutique.com";
-  const staticRoutes = ["", "/services", "/bundles", "/book", "/shop", "/gallery", "/blog", "/about", "/contact", "/login", "/signup", "/privacy", "/terms"].map((p) => ({
+  const base = site.url;
+  const staticRoutes = ["", "/services", "/bundles", "/book", "/shop", "/gallery", "/blog", "/about", "/contact", "/privacy", "/terms"].map((p) => ({
     url: `${base}${p}`,
     lastModified: new Date(),
   }));

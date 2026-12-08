@@ -70,10 +70,5 @@ export const seedPosts: BlogPost[] = [
   },
 ];
 
-export function getAllPosts() {
-  return seedPosts.filter((p) => p.status === "published").sort((a, b) => (a.date < b.date ? 1 : -1));
-}
-
-export function getPostBySlug(slug: string) {
-  return seedPosts.find((p) => p.slug === slug && p.status === "published");
-}
+// Runtime reads go through src/lib/blog-data.ts (Supabase-backed with in-memory fallback).
+// seedPosts above also generate supabase/seed.sql via scripts/generate-seed.mjs.

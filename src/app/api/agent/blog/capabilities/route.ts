@@ -3,11 +3,11 @@ import { NextResponse } from "next/server";
 export async function GET() {
   return NextResponse.json({
     name: "katies-boutique-blog-agent-api",
-    version: "0.1.0",
+    version: "0.2.0",
     auth: {
       type: "bearer_api_key",
-      header: "Authorization: Bearer <AGENT_API_KEY>",
-      note: "Scaffold only. Production must validate scoped API keys and enforce role/permissions.",
+      header: "Authorization: Bearer <agent key>",
+      note: "Keys are stored hashed in agent_api_keys with scopes (blog:read, blog:write), or set AGENT_API_KEY. All writes are audit-logged.",
     },
     resources: {
       posts: {
@@ -21,7 +21,7 @@ export async function GET() {
       { method: "POST", path: "/api/agent/blog/posts" },
       { method: "GET", path: "/api/agent/blog/posts/:id" },
       { method: "PATCH", path: "/api/agent/blog/posts/:id" },
-      { method: "POST", path: "/api/agent/blog/posts/:id/publish" },
+      { method: "POST", path: "/api/agent/blog/posts/:id/publish", note: "Staff session only (human publish gate); agent keys are rejected." },
     ],
     safety: {
       defaultStatus: "draft",
