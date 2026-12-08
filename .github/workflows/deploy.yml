@@ -1,0 +1,59 @@
+name: Deploy to VPS
+
+# Runs on every push to main (and by hand from the Actions tab).
+# Needs these repository secrets (Settings -> Secrets and variables -> Actions):
+#   VPS_HOST         server IP from hPanel
+#   VPS_SSH_KEY      private key whose public half is in /home/deploy/.ssh/authorized_keys
+#   VPS_KNOWN_HOSTS  output of: ssh-keyscan -t ed25519 <VPS_HOST>
+# Optional: VPS_USER (default deploy), VPS_PORT (default 22).
+# Until VPS_HOST is set, the job skips instead of failing.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+    steps:
+      - name: Skip when the server is not configured yet
+        if: env.VPS_HOST == ''
+        run: echo "::notice::VPS_HOST secret not set; skipping deploy."
+
+      - name: Deploy over SSH
+        if: env.VPS_HOST != ''
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_USER: ${{ secrets.VPS_USER || 'deploy' }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          if [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::VPS_KNOWN_HOSTS secret is missing (run: ssh-keyscan -t ed25519 $VPS_HOST)"; exit 1
+          fi
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" 'bash /opt/katies-boutique/deploy/deploy.sh'
+
+      - name: Check the live site
+        if: env.VPS_HOST != ''
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS https://www.katieshairboutique.com/api/health; then exit 0; fi
+            sleep 10
+          done
+          echo "::warning::Deploy finished but https://www.katieshairboutique.com/api/health did not answer (DNS/Cloudflare may not be set up yet)."
