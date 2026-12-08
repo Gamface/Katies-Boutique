@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { products } from "@/lib/data";
 import { site } from "@/lib/site";
+import { AddToReserve } from "@/components/add-to-reserve";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -32,9 +33,12 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
                 ? "Order online for pickup. For texture/length matching, we recommend a quick in-store consult."
                 : "Reserve for in-store pickup or buy in person. Call or stop by and we'll match the right texture, length, and product for your style — ready at your chair with $0 shipping."}
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <a href={site.phoneHref} className="btn-primary">Call to Reserve: {site.phone}</a>
-              <Link href="/book?bundlePrompt=true" className="btn-outline">Book Install</Link>
+            <div className="mt-5">
+              <AddToReserve productSlug={product.slug} name={product.name} priceLabel={product.price} />
+            </div>
+            <div className="mt-5 flex flex-wrap gap-4 text-sm">
+              <a href={site.phoneHref} className="font-semibold text-clay underline">Or call: {site.phone}</a>
+              <Link href="/book?bundlePrompt=true" className="font-semibold text-clay underline">Book Install</Link>
             </div>
           </div>
           <p className="mt-6 text-xs leading-6 text-espresso/55">Inventory and pricing may vary by texture/length/brand. Visit us at {site.address}.</p>

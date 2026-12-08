@@ -2,15 +2,17 @@ import Link from "next/link";
 import { site } from "@/lib/site";
 import { services, bundles } from "@/lib/data";
 import type { Metadata } from "next";
+import { BookingFlow } from "@/components/booking-flow";
 
 export const metadata: Metadata = {
   title: "Book Appointment",
   description: "Book your hair appointment at Katie's Hair Boutique & Beauty Supplies in Rochester, NY 14621. Sew-ins, braids, silk press, color, and bundles.",
 };
 
-export default function BookPage({ searchParams }: { searchParams: { service?: string; bundlePrompt?: string } }) {
+export default function BookPage({ searchParams }: { searchParams: { service?: string; bundle?: string; bundlePrompt?: string } }) {
   const selected = services.find((s) => s.slug === searchParams.service);
-  const showBundlePrompt = searchParams.bundlePrompt === "true" || (selected && (selected.category === "sewins" || selected.category === "braids"));
+  const selectedBundle = bundles.find((b) => b.slug === searchParams.bundle);
+  const showBundlePrompt = searchParams.bundlePrompt === "true" || Boolean(selectedBundle) || (selected && (selected.category === "sewins" || selected.category === "braids"));
 
   return (
     <div className="container-shell py-14 sm:py-20">
@@ -47,31 +49,9 @@ export default function BookPage({ searchParams }: { searchParams: { service?: s
       )}
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="card p-8">
-          <h2 className="font-display text-2xl text-espresso">Online booking</h2>
-          <p className="mt-3 text-sm leading-7 text-espresso/70">
-            Use our booking link to choose your service and preferred time. (Replace <code className="rounded bg-sand px-1.5 py-0.5">site.bookingUrl</code> with Katie’s real Square/Booksy/StyleSeat link.)
-          </p>
-          <a href={site.bookingUrl} target="_blank" rel="noreferrer" className="btn-primary mt-6">Open Booking</a>
-
-          <div className="mt-8 border-t border-espresso/10 pt-6">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-clay">Or pick a bundle</h3>
-            <div className="mt-4 space-y-3">
-              {bundles.map((b) => (
-                <div key={b.name} className="rounded-xl border border-espresso/10 p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="font-medium text-espresso">{b.name}</div>
-                      <div className="text-xs text-espresso/60">{b.price}</div>
-                    </div>
-                    <a href={site.bookingUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-clay hover:text-gold">Book →</a>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-8 border-t border-espresso/10 pt-6">
+        <div>
+          <BookingFlow initialService={selected?.slug} initialBundle={selectedBundle?.slug} />
+          <div className="mt-6 rounded-2xl border border-espresso/10 bg-white p-6">
             <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-clay">Prefer to call?</h3>
             <a href={site.phoneHref} className="mt-3 block font-display text-3xl text-espresso hover:text-clay">{site.phone}</a>
             <p className="mt-2 text-sm text-espresso/65">Tue–Fri 10 AM – 5 PM • Sat 9 AM – 3 PM</p>
@@ -82,7 +62,7 @@ export default function BookPage({ searchParams }: { searchParams: { service?: s
           <ul className="mt-5 space-y-4 text-sm leading-7 text-espresso/75">
             <li><strong className="text-espresso">Appointments:</strong> Recommended for installs, braids, and color services.</li>
             <li><strong className="text-espresso">Walk-ins:</strong> Welcome based on chair availability.</li>
-            <li><strong className="text-espresso">Deposits:</strong> A deposit may be required for select services/packages (configured in booking provider).</li>
+            <li><strong className="text-espresso">Deposits:</strong> A deposit may be required for select services/packages. We will let you know when we confirm.</li>
             <li><strong className="text-espresso">Cancellations:</strong> Please provide 24 hours notice when possible so we can offer the slot to another client.</li>
             <li><strong className="text-espresso">Payments:</strong> Major credit & debit cards accepted.</li>
             <li><strong className="text-espresso">Location:</strong> {site.address} (wheelchair-accessible parking).</li>
