@@ -12,11 +12,6 @@ if [ ! -f .env ]; then
   echo "Missing $APP_DIR/.env. Create it from deploy/production.env.example first." >&2
   exit 1
 fi
-if [ ! -f deploy/certs/origin.pem ] || [ ! -f deploy/certs/origin-key.pem ]; then
-  echo "Missing Cloudflare Origin Certificate in $APP_DIR/deploy/certs/ (origin.pem, origin-key.pem)." >&2
-  exit 1
-fi
-
 echo "==> Updating code ($BRANCH)"
 git fetch --prune origin "$BRANCH"
 git reset --hard "origin/$BRANCH"
@@ -24,6 +19,7 @@ echo "    now at $(git log -1 --format='%h %s')"
 
 echo "==> Building and starting containers"
 docker compose up -d --build --remove-orphans
+# Traefik picks the container up from its labels; no proxy restart needed.
 
 echo "==> Waiting for the app to be healthy"
 for i in $(seq 1 30); do
@@ -39,9 +35,6 @@ for i in $(seq 1 30); do
   fi
   sleep 3
 done
-
-# Caddy re-reads its config on restart; reload picks up Caddyfile changes without downtime.
-docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 || docker compose restart caddy
 
 echo "==> Cleaning up old images"
 docker image prune -f >/dev/null
