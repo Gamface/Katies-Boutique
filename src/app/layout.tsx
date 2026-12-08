@@ -26,10 +26,19 @@ export const metadata: Metadata = {
   description: site.description,
   keywords: ["hair salon Rochester NY", "sew-in Rochester NY", "braids Rochester NY 14621", "beauty supply Rochester NY", "bundles Portland Ave Rochester", "silk press Rochester NY"],
   openGraph: {
-    title: site.name,
+    title: `${site.name} | ${site.tagline}`,
     description: site.description,
+    url: "/",
+    siteName: site.name,
     locale: "en_US",
     type: "website",
+    images: [{ url: "/images/og-katies.jpg", width: 1200, height: 630, alt: `${site.name} emblem: ${site.tagline}` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} | ${site.tagline}`,
+    description: site.description,
+    images: ["/images/og-katies.jpg"],
   },
 };
 
@@ -42,7 +51,9 @@ function LocalBusinessSchema() {
     telephone: site.phone,
     email: site.email,
     url: "https://katieshairboutique.com",
-    image: "https://katieshairboutique.com/images/katies-logo.png",
+    slogan: site.tagline,
+    logo: "https://katieshairboutique.com/images/katies-crown.png",
+    image: "https://katieshairboutique.com/images/og-katies.jpg",
     priceRange: site.priceRange,
     address: {
       "@type": "PostalAddress",

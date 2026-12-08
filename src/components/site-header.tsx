@@ -14,10 +14,10 @@ export function SiteHeader() {
       </div>
       <div className="container-shell flex items-center justify-between gap-4 py-3">
         <Link href="/" className="flex items-center gap-3" aria-label="Katie's Hair Boutique home">
-          <Image src="/images/katies-logo.png" alt="Katie's Hair Boutique logo" width={56} height={56} className="h-12 w-12 rounded-full object-cover" priority />
+          <Image src="/images/katies-crown.png" alt="" width={56} height={56} className="h-12 w-12 rounded-full ring-1 ring-gold/40" priority />
           <div className="leading-none">
             <div className="font-display text-xl font-semibold tracking-wide text-espresso sm:text-2xl">KATIE’S</div>
-            <div className="mt-1 text-[9px] font-semibold tracking-[0.24em] text-clay">HAIR BOUTIQUE</div>
+            <div className="mt-1 text-[9px] font-semibold whitespace-nowrap tracking-[0.24em] text-clay">HAIR BOUTIQUE</div>
           </div>
         </Link>
 

@@ -3,8 +3,10 @@
   shortName: "Katie's Hair Boutique",
   legalName: "Katie's Hair Boutique & Beauty Supplies",
   tagline: "Your Chair. Your Shelf. Your Crown.",
+  established: "Est. Rochester, NY 14621",
+  yearsLine: "Over 25 years",
   description:
-    "Flawless installs, healthy hair, and full beauty supplies under one roof in Rochester, NY. Sew-ins, braids, silk press, color, bundles, and salon-grade products at 1071 Portland Ave.",
+    "Your Chair. Your Shelf. Your Crown. Flawless installs, healthy hair, and full beauty supplies under one roof in Rochester, NY for over 25 years. Sew-ins, braids, silk press, color, bundles, and salon-grade products at 1071 Portland Ave.",
   phone: "(585) 342-0100",
   phoneHref: "tel:5853420100",
   email: "hello@katieshairboutique.com",
