@@ -1,47 +1,34 @@
 # Deploying Katie's Hair Boutique
 
-The site runs on the **Hostinger KVM 2 VPS** in Docker, with **Cloudflare** in front for DNS, CDN, HTTPS and DDoS protection.
+The site runs on the **Hostinger KVM 2 VPS** in Docker, next to the other site already on that server, with **Cloudflare** in front for DNS, CDN, HTTPS and DDoS protection.
 
 ```
-Visitor ──HTTPS──> Cloudflare (proxy, cache) ──HTTPS (Origin Cert, Full strict)──> VPS: Caddy :443 ──> Next.js :3000
+Visitor ──HTTPS──> Cloudflare (proxy, cache) ──HTTPS (Let's Encrypt, Full strict)──> VPS: Traefik :443 ──> Katie's container :3000
+                                                                                                     └──> other sites (e.g. propertiesofriet.com)
 ```
 
+- The VPS uses Hostinger's **"Ubuntu 24.04 with Docker and Traefik"** template. Traefik (`/docker/traefik`) owns ports 80/443 for every site on the server and gets Let's Encrypt certificates for them.
+- `docker-compose.yml` runs only the Next.js app. Its labels tell Traefik to route `www.katieshairboutique.com` (and redirect the bare domain to `www`) to it. Nothing else on the server is changed.
 - `Dockerfile` builds the Next.js app as a small standalone server.
-- `docker-compose.yml` runs the app plus Caddy (the HTTPS front door).
-- `deploy/Caddyfile` serves `www.katieshairboutique.com`, redirects the bare domain to `www`, and passes the real visitor IP from Cloudflare to the app.
-- `deploy/setup-server.sh` prepares a fresh server once. `deploy/deploy.sh` updates and restarts the site.
+- `deploy/setup-server.sh` prepares the server once. `deploy/deploy.sh` updates and restarts the site.
 - `.github/workflows/deploy.yml` runs `deploy.sh` over SSH on every push to `main`.
 - Secrets live only on the server in `/opt/katies-boutique/.env` and in GitHub repository secrets. Never commit them.
 
-You will need: hPanel access, a free Cloudflare account, and about 30 minutes. Do the steps in order.
-
 ---
 
-## 1. Prepare the VPS in hPanel
+## 1. Cloudflare DNS and SSL
 
-1. hPanel → **VPS** → your KVM 2 → **OS & Panel → Operating System**. Choose **Ubuntu 24.04** (plain, or "Ubuntu 24.04 with Docker"; both work). Skip this if it already runs Ubuntu 22.04/24.04 and nothing else.
-2. Note the server's **IPv4 address** from the VPS overview page.
-3. Optional but recommended: hPanel → VPS → **Settings → SSH keys**, add your own computer's public key so you can log in as root without a password.
-4. If you turned on hPanel's **Firewall** for the VPS, allow TCP 22, 80 and 443 there. The server's own firewall (step 3) narrows 80/443 to Cloudflare.
+In the Cloudflare dashboard for `katieshairboutique.com` (registered at Cloudflare, so the nameservers are already right):
 
-## 2. Put the domain on Cloudflare
+1. **DNS → Records**: A record `katieshairboutique.com` (`@`) and A record `www`, both pointing at the VPS IPv4 (hPanel → VPS → Overview).
+2. **SSL/TLS → Overview**: mode **Full (strict)**.
+3. **SSL/TLS → Edge Certificates**: **Always Use HTTPS** on.
 
-1. Sign in at <https://dash.cloudflare.com> → **Add a domain** → `katieshairboutique.com` → **Free** plan.
-2. Cloudflare imports existing DNS records. Make sure these two exist, both **Proxied** (orange cloud):
+**First certificate:** set both A records to **DNS only** (grey cloud) until step 4 succeeds, so Let's Encrypt can reach Traefik directly. Then switch them to **Proxied** (orange cloud). Renewals keep working through the proxy because Cloudflare passes Let's Encrypt's `/.well-known/acme-challenge/` requests through over plain HTTP.
 
-   | Type | Name | Content |
-   |---|---|---|
-   | A | `katieshairboutique.com` (`@`) | your VPS IPv4 |
-   | A | `www` | your VPS IPv4 |
+## 2. Set up the server (once)
 
-   Keep any **MX/TXT** records for email exactly as imported. Delete old A/AAAA/CNAME records for `@` or `www` that point at other hosting.
-3. Cloudflare shows two **nameservers**. Set them at the domain's registrar. If the domain is registered at Hostinger: hPanel → **Domains** → katieshairboutique.com → **DNS / Nameservers** → **Change nameservers** → paste the two Cloudflare ones. It can take from minutes up to a day; Cloudflare emails you when the domain is active.
-4. Cloudflare → **SSL/TLS → Overview** → set mode to **Full (strict)**.
-5. **SSL/TLS → Edge Certificates** → turn on **Always Use HTTPS**.
-
-## 3. Set up the server (once)
-
-Open a terminal on the server: hPanel → VPS → **Browser terminal**, or from your PC `ssh root@<VPS IP>`.
+hPanel → **VPS** → **Web console** (or `ssh root@<VPS IP>`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Gamface/Katies-Boutique/main/deploy/setup-server.sh -o setup-server.sh
@@ -49,47 +36,37 @@ less setup-server.sh     # read what it does (q to quit)
 bash setup-server.sh
 ```
 
-It updates Ubuntu, installs Docker, creates a `deploy` user, clones the site to `/opt/katies-boutique`, creates `.env` with random secrets, and turns on the `ufw` firewall: SSH open, ports 80/443 open **only to Cloudflare**. (If your SSH runs on a port other than 22, run `SSH_PORT=2222 bash setup-server.sh`.)
+It creates a `deploy` user, clones the site to `/opt/katies-boutique`, and creates `.env` with random secrets. It does not touch Traefik, the firewall or the other site.
 
-Because 80/443 only accept Cloudflare, opening `http://<VPS IP>` directly will not load. That is expected.
-
-## 4. Install the Cloudflare Origin Certificate
-
-1. Cloudflare → **SSL/TLS → Origin Server → Create Certificate**. Keep "Generate private key and CSR with Cloudflare", key type **RSA**, hostnames `katieshairboutique.com` and `*.katieshairboutique.com`, validity **15 years** → **Create**.
-2. On the server, paste each part into its file (`nano` → paste → Ctrl+O, Enter, Ctrl+X):
-
-   ```bash
-   nano /opt/katies-boutique/deploy/certs/origin.pem       # the "Origin Certificate" block
-   nano /opt/katies-boutique/deploy/certs/origin-key.pem   # the "Private Key" block (shown only once)
-   chown deploy:deploy /opt/katies-boutique/deploy/certs/*.pem
-   chmod 600 /opt/katies-boutique/deploy/certs/*.pem
-   ```
-
-The private key stays on the server. Don't email it or paste it into chat.
-
-## 5. Fill in the site settings
+## 3. Fill in the site settings
 
 ```bash
 nano /opt/katies-boutique/.env
 ```
 
-`NEWSLETTER_SECRET`, `CRON_SECRET` and `AGENT_API_KEY` were generated for you. Fill in what you have now; empty values are fine for a first launch:
+`NEWSLETTER_SECRET`, `CRON_SECRET` and `AGENT_API_KEY` were generated for you. Fill in what you have; empty values are fine for a first launch:
 
 - **Supabase** (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). Without them the site runs in **demo mode** and does not save bookings, orders or sign-ups. See `SUPABASE.md`.
 - **Business links**: Google review URL, Instagram, Facebook, TikTok.
 - **Email**: `EMAIL_PROVIDER=resend` plus `RESEND_API_KEY` to send real emails.
 
-Any change to a `NEXT_PUBLIC_*` value needs a rebuild: run step 6 again.
+Any change to a `NEXT_PUBLIC_*` value needs a rebuild: run step 4 again.
 
-## 6. First deploy
+## 4. First deploy
 
 ```bash
 sudo -u deploy /opt/katies-boutique/deploy/deploy.sh
 ```
 
-The first build takes a few minutes. When it prints `Deployed.`, open <https://www.katieshairboutique.com>.
+The first build takes a few minutes. When it prints `Deployed.`, Traefik requests the certificate. Check it within a minute or two:
 
-## 7. Automatic deploys from GitHub
+```bash
+curl -sI https://www.katieshairboutique.com | head -1     # expect HTTP/2 200
+```
+
+Then turn the Cloudflare proxy (orange cloud) back on for both records (step 1).
+
+## 5. Automatic deploys from GitHub
 
 After this, every merge to `main` deploys by itself.
 
@@ -120,15 +97,9 @@ After this, every merge to `main` deploys by itself.
 
 Until `VPS_HOST` is set, the workflow skips itself instead of failing.
 
-## 8. Daily follow-up emails (after the Supabase PR is merged)
+## 6. Daily follow-up emails (after the Supabase PR is merged)
 
-The booking follow-up reminders need a daily call. On the server, as root:
-
-```bash
-crontab -e
-```
-
-Add this line (9 AM server time):
+The booking follow-up reminders need a daily call. On the server, as root, `crontab -e` and add (9 AM server time):
 
 ```
 0 9 * * * . /opt/katies-boutique/.env; curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://www.katieshairboutique.com/api/cron/follow-ups >/dev/null
@@ -140,9 +111,9 @@ Add this line (9 AM server time):
 
 ```bash
 cd /opt/katies-boutique
-docker compose ps                     # are both containers up?
+docker compose ps                     # is the app up and healthy?
 docker compose logs -f web            # app logs (Ctrl+C to stop)
-docker compose logs -f caddy          # HTTPS / proxy logs
+docker logs traefik-traefik-1 --tail 50   # routing / certificate errors
 sudo -u deploy ./deploy/deploy.sh     # pull main and redeploy by hand
 docker compose restart web            # restart the app (picks up non-NEXT_PUBLIC .env changes)
 ```
@@ -153,9 +124,9 @@ docker compose restart web            # restart the app (picks up non-NEXT_PUBLI
 
 | You see | Usually means | Fix |
 |---|---|---|
-| Cloudflare **521** | Caddy isn't running or the firewall blocks Cloudflare | `docker compose ps`, `docker compose logs caddy`, `ufw status` |
-| Cloudflare **522** | Server unreachable | VPS powered on? hPanel firewall allows 80/443? |
-| Cloudflare **525/526** | SSL problem between Cloudflare and the server | SSL mode is **Full (strict)**, cert files are in `deploy/certs/` and match the Cloudflare origin cert |
+| Cloudflare **526** | Traefik has no valid certificate yet | Set DNS records to DNS only, check `docker logs traefik-traefik-1`, wait for the cert, then proxy again |
+| Cloudflare **521/522** | App or Traefik down, or server unreachable | `docker compose ps`, `docker ps` (is `traefik-traefik-1` running?) |
 | **Too many redirects** | SSL mode is "Flexible" | Set **Full (strict)** |
+| Traefik **404** | Container not healthy or labels not picked up | `docker compose ps`, `docker compose logs web` |
 | Deploy says "did not become healthy" | App crashed on start | `docker compose logs web`, usually a typo in `.env` |
 | Site works but data isn't saved | Demo mode | Add the Supabase values to `.env` and redeploy |

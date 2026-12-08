@@ -1,6 +1,10 @@
-# Katie's Hair Boutique on the Hostinger VPS: Next.js app + Caddy (HTTPS with a Cloudflare Origin Certificate).
-# Lives in /opt/katies-boutique on the server. Settings and secrets come from /opt/katies-boutique/.env
+# Katie's Hair Boutique on the Hostinger VPS ("Ubuntu 24.04 with Docker and Traefik" template).
+# The VPS's existing Traefik (/docker/traefik, host network, ports 80/443) routes the domain to this
+# container and gets the Let's Encrypt certificate. Other sites on the VPS are untouched.
+# Lives in /opt/katies-boutique. Settings and secrets come from /opt/katies-boutique/.env
 # (never committed; start from deploy/production.env.example). See DEPLOY.md.
+
+name: katies-boutique
 
 services:
   web:
@@ -18,31 +22,21 @@ services:
     image: katies-boutique-web:latest
     restart: unless-stopped
     env_file: .env
-    ports:
-      # Only reachable from the server itself; Caddy is the public entry point.
-      - "127.0.0.1:3000:3000"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.katies.rule=Host(`www.katieshairboutique.com`) || Host(`katieshairboutique.com`)
+      - traefik.http.routers.katies.entrypoints=websecure
+      - traefik.http.routers.katies.tls.certresolver=letsencrypt
+      - traefik.http.routers.katies.middlewares=katies-www,katies-headers
+      # Bare domain -> www
+      - traefik.http.middlewares.katies-www.redirectregex.regex=^https?://katieshairboutique\.com/(.*)
+      - traefik.http.middlewares.katies-www.redirectregex.replacement=https://www.katieshairboutique.com/$${1}
+      - traefik.http.middlewares.katies-www.redirectregex.permanent=true
+      - traefik.http.middlewares.katies-headers.headers.stsSeconds=31536000
+      - traefik.http.middlewares.katies-headers.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.katies-headers.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.katies-headers.headers.frameDeny=true
+      - traefik.http.services.katies.loadbalancer.server.port=3000
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    depends_on:
-      web:
-        condition: service_healthy
-    # Host networking so the server firewall (ufw: web ports open to Cloudflare only) applies to Caddy.
-    # Docker-published ports would bypass ufw.
-    network_mode: host
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./deploy/certs:/certs:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    logging:
-      driver: json-file
-      options: { max-size: "10m", max-file: "3" }
-
-volumes:
-  caddy_data:
-  caddy_config:

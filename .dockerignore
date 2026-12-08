@@ -6,7 +6,6 @@ npm-debug.log*
 .env
 .env*
 !.env.example
-deploy/certs
 *.pem
 Dockerfile
 docker-compose.yml
