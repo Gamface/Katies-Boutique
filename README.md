@@ -1,6 +1,6 @@
 # Katie's Hair Boutique & Beauty Supplies
 
-Website for Katie's Hair Boutique & Beauty Supplies, 1071 Portland Ave, Rochester, NY 14621.
+Website for Katie's Hair Boutique & Beauty Supplies (https://www.katieshairboutique.com), 1071 Portland Ave, Rochester, NY 14621.
 Salon booking, a reserve-for-pickup beauty supply shop, newsletter, customer accounts, and a staff admin/CRM.
 
 **Stack:** Next.js 14 (App Router) · TypeScript · Tailwind CSS · Supabase (Postgres, Auth, RLS; self-hostable) · zustand.
@@ -33,7 +33,7 @@ and `/admin` is open in dev only. Everything else (booking, cart, newsletter) wo
 All settings are in `.env.example` (copy to `.env.local`; never commit real keys). Business details,
 hours and SEO data live in `src/lib/site.ts`; services, bundles and products in `src/lib/data.ts`.
 
-**Before launch, fill in the TODOs:** domain (`NEXT_PUBLIC_SITE_URL`), Google review link, social profile URLs,
+**Before launch, fill in the TODOs:** Google review link, social profile URLs,
 exact map coordinates (`site.geo`), and real product/gallery photos (currently Unsplash placeholders).
 Have the privacy policy and terms reviewed.
 

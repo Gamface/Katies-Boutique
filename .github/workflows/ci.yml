@@ -28,6 +28,6 @@ jobs:
       - name: Production build (demo mode, no Supabase secrets)
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://katieshairboutique.com
+          NEXT_PUBLIC_SITE_URL: https://www.katieshairboutique.com
       - name: Audit production dependencies (report only until the Next 15 upgrade lands)
         run: npm audit --omit=dev --audit-level=critical || echo "::warning::npm audit found issues (see log)"
