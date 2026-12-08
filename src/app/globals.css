@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --espresso: #1e1410;
+  --gold: #c89b54;
+  --ivory: #faf6f0;
+  --clay: #8c5843;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  color: var(--espresso);
+  background: var(--ivory);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+::selection { background: #c89b54; color: #1e1410; }
+
+@layer components {
+  .container-shell { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .btn-primary { @apply inline-flex items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-semibold text-espresso transition hover:bg-[#d6aa67] focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2; }
+  .btn-outline { @apply inline-flex items-center justify-center rounded-full border border-espresso/20 px-6 py-3 text-sm font-semibold text-espresso transition hover:border-gold hover:text-clay focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2; }
+  .eyebrow { @apply inline-flex items-center gap-2 rounded-full border border-gold/30 bg-white/60 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-clay; }
+  .section-title { @apply font-display text-3xl leading-tight tracking-tight text-espresso sm:text-4xl lg:text-5xl; }
+  .card { @apply rounded-2xl border border-espresso/10 bg-white shadow-soft; }
+}
