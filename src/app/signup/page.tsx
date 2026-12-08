@@ -7,7 +7,8 @@ export const metadata: Metadata = { title: "Create Account", robots: { index: fa
 
 const field = "w-full rounded-xl border border-espresso/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
 
-export default function SignupPage({ searchParams }: { searchParams: { error?: string } }) {
+export default async function SignupPage(props: { searchParams: Promise<{ error?: string }> }) {
+  const searchParams = await props.searchParams;
   return (
     <div className="container-shell py-14 sm:py-20">
       <div className="mx-auto max-w-lg card p-8">

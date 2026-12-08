@@ -3,7 +3,7 @@
 Website for Katie's Hair Boutique & Beauty Supplies (https://www.katieshairboutique.com), 1071 Portland Ave, Rochester, NY 14621.
 Salon booking, a reserve-for-pickup beauty supply shop, newsletter, customer accounts, and a staff admin/CRM.
 
-**Stack:** Next.js 14 (App Router) · TypeScript · Tailwind CSS · Supabase (Postgres, Auth, RLS; self-hostable) · zustand.
+**Stack:** Next.js 15 (App Router, React 19) · TypeScript · Tailwind CSS · Supabase (Postgres, Auth, RLS; self-hostable) · zustand.
 
 ## Quick start
 
@@ -71,4 +71,4 @@ Note: the in-memory rate limiter is per server instance. On multi-instance hosti
 
 ## CI
 
-`.github/workflows/ci.yml` runs lint, typecheck, unit tests and a production build on every PR and push to `main`.
+`.github/workflows/ci.yml` runs lint, typecheck, unit tests, a production build and `npm audit` (fails on high or critical production advisories) on every PR and push to `main`.

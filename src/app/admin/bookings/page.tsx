@@ -6,7 +6,8 @@ import { formatTime } from "@/lib/booking";
 
 export const metadata: Metadata = { title: "Bookings", robots: { index: false } };
 
-export default async function AdminBookingsPage({ searchParams }: { searchParams: { status?: string } }) {
+export default async function AdminBookingsPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
   const status = bookingStatuses.includes(searchParams.status as BookingStatus) ? (searchParams.status as BookingStatus) : undefined;
   const bookings = await getDataProvider().bookings.list({ status });
   return (

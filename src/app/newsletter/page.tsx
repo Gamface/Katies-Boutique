@@ -9,7 +9,8 @@ const copy: Record<string, { title: string; body: string }> = {
   invalid: { title: "That link didn't work.", body: "It may have expired or already been used. Try subscribing again from the footer." },
 };
 
-export default function NewsletterStatusPage({ searchParams }: { searchParams: { status?: string } }) {
+export default async function NewsletterStatusPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
   const c = copy[searchParams.status || ""] ?? copy.invalid;
   return (
     <div className="container-shell py-20">

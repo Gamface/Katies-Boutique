@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   description: "Book your hair appointment at Katie's Hair Boutique & Beauty Supplies in Rochester, NY 14621. Sew-ins, braids, silk press, color, and bundles.",
 };
 
-export default function BookPage({ searchParams }: { searchParams: { service?: string; bundle?: string; bundlePrompt?: string } }) {
+export default async function BookPage(props: { searchParams: Promise<{ service?: string; bundle?: string; bundlePrompt?: string }> }) {
+  const searchParams = await props.searchParams;
   const selected = services.find((s) => s.slug === searchParams.service);
   const selectedBundle = bundles.find((b) => b.slug === searchParams.bundle);
   const showBundlePrompt = searchParams.bundlePrompt === "true" || Boolean(selectedBundle) || (selected && (selected.category === "sewins" || selected.category === "braids"));

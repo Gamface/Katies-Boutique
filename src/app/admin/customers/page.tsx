@@ -4,7 +4,8 @@ import { AdminTable } from "@/components/admin-table";
 
 export const metadata: Metadata = { title: "CRM Customers", robots: { index: false } };
 
-export default async function AdminCustomersPage({ searchParams }: { searchParams: { q?: string } }) {
+export default async function AdminCustomersPage(props: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const q = (searchParams.q || "").slice(0, 80);
   const customers = await getDataProvider().customers.list({ search: q || undefined });
   return (

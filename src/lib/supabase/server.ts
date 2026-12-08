@@ -5,9 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseAnonKey, supabaseUrl, hasServiceRole, isSupabaseConfigured } from "./config";
 
 /** Per-request client bound to the visitor's auth cookies (respects RLS). */
-export function createSupabaseServerClient() {
+export async function createSupabaseServerClient() {
   if (!isSupabaseConfigured()) return null;
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {

@@ -4,7 +4,8 @@ import type { BlogPost } from "@/lib/blog";
 import { getDataProvider } from "@/lib/providers";
 import { authenticateAgent, hasScope } from "@/lib/agent-auth";
 
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await authenticateAgent(request);
   if (!auth.ok || !hasScope(auth.key, "blog:read")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const limited = limitRequest(request, "agent-read", 120, 60 * 60 * 1000, auth.key.id);
@@ -14,7 +15,8 @@ export async function GET(request: Request, { params }: { params: { id: string }
   return NextResponse.json({ post });
 }
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await authenticateAgent(request);
   if (!auth.ok || !hasScope(auth.key, "blog:write")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const limited = limitRequest(request, "agent-write", 30, 60 * 60 * 1000, auth.key.id);
