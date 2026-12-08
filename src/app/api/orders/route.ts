@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       return { productSlug: product.slug, name: product.name, quantity, variant: optStr(i.variant, 120), priceLabel: product.price };
     })
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
-  if (!items.length) return NextResponse.json({ error: "Your reserve list is empty." }, { status: 400 });
+  if (!items.length) return NextResponse.json({ error: "Your cart is empty." }, { status: 400 });
 
   const fullName = str(body.fullName, 120);
   const email = str(body.email, 254).toLowerCase();
@@ -46,9 +46,9 @@ export async function POST(request: Request) {
     const lines = items.map((i) => `- ${i.quantity} x ${i.name}${i.variant ? ` (${i.variant})` : ""}`).join("\n");
     await sendEmail({
       to: email,
-      subject: "Your reserve-for-pickup request",
-      text: `Hi ${fullName},\n\nWe received your reserve request:\n${lines}\n\nWe'll confirm availability and pricing, then have it ready at ${site.address}${pickupDate ? ` for ${pickupDate}` : ""}. Pay in store at pickup.\n\nQuestions? Call ${site.phone}.`,
-      html: `<p>Hi ${fullName.replace(/[<>&]/g, "")},</p><p>We received your reserve request:</p><pre>${lines.replace(/[<>&]/g, "")}</pre><p>We'll confirm availability and pricing, then have it ready at ${site.address}. Pay in store at pickup.</p><p>Questions? Call ${site.phone}.</p>`,
+      subject: "Your pickup order at Katie's",
+      text: `Hi ${fullName},\n\nWe received your pickup order:\n${lines}\n\nWe'll confirm availability and pricing, then have it ready at ${site.address}${pickupDate ? ` for ${pickupDate}` : ""}. Pay in store at pickup.\n\nQuestions? Call ${site.phone}.`,
+      html: `<p>Hi ${fullName.replace(/[<>&]/g, "")},</p><p>We received your pickup order:</p><pre>${lines.replace(/[<>&]/g, "")}</pre><p>We'll confirm availability and pricing, then have it ready at ${site.address}. Pay in store at pickup.</p><p>Questions? Call ${site.phone}.</p>`,
     }).catch((e) => console.error("[orders] confirmation email failed", e));
     return NextResponse.json({ ok: true, order: { id: order.id, status: order.status, items: order.items.length } }, { status: 201 });
   } catch (err) {
