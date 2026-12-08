@@ -5,7 +5,7 @@
 const env = (key: string) => (process.env[key] || "").trim();
 
 export const site = {
-  url: (env("NEXT_PUBLIC_SITE_URL") || "https://katieshairboutique.com").replace(/\/$/, ""), // TODO: confirm the real domain
+  url: (env("NEXT_PUBLIC_SITE_URL") || "https://www.katieshairboutique.com").replace(/\/$/, ""),
   name: "Katie's Hair Boutique & Beauty Supplies",
   shortName: "Katie's Hair Boutique",
   legalName: "Katie's Hair Boutique & Beauty Supplies",
