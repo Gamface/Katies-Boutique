@@ -15,7 +15,7 @@ function safeNext(value: FormDataEntryValue | null) {
 
 export async function signInAction(formData: FormData) {
   const next = safeNext(formData.get("next"));
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   if (!supabase) redirect(`/login?error=${encodeURIComponent(NOT_CONFIGURED)}`);
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const password = String(formData.get("password") || "");
@@ -25,7 +25,7 @@ export async function signInAction(formData: FormData) {
 }
 
 export async function signUpAction(formData: FormData) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   if (!supabase) redirect(`/signup?error=${encodeURIComponent(NOT_CONFIGURED)}`);
   const fullName = String(formData.get("fullName") || "").trim().slice(0, 120);
   const email = String(formData.get("email") || "").trim().toLowerCase();
@@ -49,7 +49,7 @@ export async function signUpAction(formData: FormData) {
 }
 
 export async function signOutAction() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   if (supabase) await supabase.auth.signOut();
   redirect("/");
 }

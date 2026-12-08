@@ -4,7 +4,8 @@ import { getDataProvider } from "@/lib/providers";
 import { getSessionUser, demoAdminAllowed } from "@/lib/auth";
 
 /** Human publish gate: only signed-in staff can publish. Agent API keys are rejected here. */
-export async function POST(_request: Request, { params }: { params: { id: string } }) {
+export async function POST(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = demoAdminAllowed() ? { id: "demo", role: "admin" as const } : await getSessionUser();
   if (!user || (user.role !== "staff" && user.role !== "admin")) {
     return NextResponse.json({ error: "Publishing requires a signed-in staff member." }, { status: 403 });

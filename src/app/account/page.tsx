@@ -10,7 +10,8 @@ import { FormNotice } from "@/components/form-notice";
 export const metadata: Metadata = { title: "My Account", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function AccountPage({ searchParams }: { searchParams: { error?: string } }) {
+export default async function AccountPage(props: { searchParams: Promise<{ error?: string }> }) {
+  const searchParams = await props.searchParams;
   if (!isSupabaseConfigured()) {
     return (
       <div className="container-shell py-14 sm:py-20">

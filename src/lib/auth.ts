@@ -12,7 +12,7 @@ export function demoAdminAllowed() {
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
   const {
     data: { user },

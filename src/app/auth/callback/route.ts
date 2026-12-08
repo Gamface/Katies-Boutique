@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   const code = url.searchParams.get("code");
   const nextParam = url.searchParams.get("next") || "/account";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/account";
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   if (code && supabase) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, url.origin));

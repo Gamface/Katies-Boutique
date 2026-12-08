@@ -5,7 +5,8 @@ import { AdminTable, StatusForm } from "@/components/admin-table";
 
 export const metadata: Metadata = { title: "Pickup Orders", robots: { index: false } };
 
-export default async function AdminOrdersPage({ searchParams }: { searchParams: { status?: string } }) {
+export default async function AdminOrdersPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
   const status = orderStatuses.includes(searchParams.status as OrderStatus) ? (searchParams.status as OrderStatus) : undefined;
   const orders = await getDataProvider().orders.list({ status });
   return (

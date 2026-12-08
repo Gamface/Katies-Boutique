@@ -8,7 +8,8 @@ export const metadata: Metadata = { title: "Login", robots: { index: false } };
 
 const field = "w-full rounded-xl border border-espresso/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
 
-export default function LoginPage({ searchParams }: { searchParams: { error?: string; notice?: string; next?: string } }) {
+export default async function LoginPage(props: { searchParams: Promise<{ error?: string; notice?: string; next?: string }> }) {
+  const searchParams = await props.searchParams;
   const enabled = isSupabaseConfigured();
   return (
     <div className="container-shell py-14 sm:py-20">
