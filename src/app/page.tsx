@@ -13,10 +13,11 @@ export default function Home() {
       <section className="relative overflow-hidden border-b border-espresso/10 bg-ivory">
         <div className="container-shell grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
           <div>
-            <p className="eyebrow">{site.address.toUpperCase()} • ROCHESTER, NY 14621 • BLACK- & WOMEN-OWNED</p>
+            <p className="eyebrow">{site.streetAddress.toUpperCase()} • ROCHESTER, NY 14621 • BLACK- & WOMEN-OWNED</p>
             <h1 className="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-espresso sm:text-5xl lg:text-6xl">
               Flawless Installs, Healthy Hair & Full Beauty Supplies <span className="text-clay">Under One Roof.</span>
             </h1>
+            <p className="mt-5 font-display text-2xl italic text-clay sm:text-3xl">{site.tagline}</p>
             <p className="mt-6 max-w-xl text-base leading-8 text-espresso/75 sm:text-lg">
               From custom sew-ins and braids to professional salon brands like Nairobi, Matrix, and Design Essentials—get the hair and the style in one trusted stop.
             </p>
@@ -40,9 +41,12 @@ export default function Home() {
                 <Image src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=1000&q=80" alt="Salon beauty supply shelves" fill className="object-cover" />
               </div>
             </div>
-            <div className="absolute -bottom-5 left-4 rounded-2xl border border-gold/30 bg-espresso px-5 py-4 text-ivory shadow-soft">
-              <div className="text-xs font-semibold tracking-[0.2em] text-gold">EST. ROCHESTER, NY</div>
-              <div className="mt-1 font-display text-2xl">Mrs. Katie & Alexis</div>
+            <div className="absolute -bottom-5 left-4 flex items-center gap-4 rounded-2xl border border-gold/30 bg-espresso px-5 py-4 text-ivory shadow-soft">
+              <Image src="/images/katies-crown.png" alt="" width={48} height={48} className="h-12 w-12 rounded-full" />
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">{site.established} • {site.yearsLine}</div>
+                <div className="mt-1 font-display text-2xl">Mrs. Katie & Alexis</div>
+              </div>
             </div>
           </div>
         </div>

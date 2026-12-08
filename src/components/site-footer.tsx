@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { NewsletterForm } from "@/components/newsletter-form";
@@ -7,9 +8,15 @@ export function SiteFooter() {
     <footer className="border-t border-espresso/10 bg-espresso text-ivory">
       <div className="container-shell grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div className="font-display text-3xl font-semibold tracking-wide">KATIE’S</div>
-          <p className="mt-1 text-xs font-semibold tracking-[0.24em] text-gold">HAIR BOUTIQUE & BEAUTY SUPPLIES</p>
-          <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/75">{site.tagline} Trusted Rochester haircare and beauty supplies for over 25 years.</p>
+          <Image
+            src="/images/katies-emblem.jpg"
+            alt={`${site.name}: ${site.tagline} ${site.established}, ${site.yearsLine.toLowerCase()}.`}
+            width={1536}
+            height={1024}
+            sizes="(min-width: 1024px) 280px, (min-width: 768px) 45vw, 90vw"
+            className="w-full max-w-xs rounded-2xl ring-1 ring-gold/20"
+          />
+          <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/75">Trusted Rochester haircare and beauty supplies for {site.yearsLine.toLowerCase()}.</p>
           <div className="mt-5 flex gap-3 text-sm text-gold">
             <a href={site.socials.instagram} className="hover:text-white">Instagram</a>
             <a href={site.socials.tiktok} className="hover:text-white">TikTok</a>
@@ -46,7 +53,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="container-shell flex flex-col gap-3 py-5 text-xs text-ivory/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {site.name}. {site.established}. All rights reserved.</p>
           <div className="flex gap-4">
             <Link href="/privacy" className="hover:text-gold">Privacy</Link>
             <Link href="/terms" className="hover:text-gold">Terms</Link>
