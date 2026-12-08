@@ -31,7 +31,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
             <p className="mt-2 text-sm leading-7 text-espresso/70">
               {site.shopMode === "checkout"
                 ? "Order online for pickup. For texture/length matching, we recommend a quick in-store consult."
-                : "Reserve for in-store pickup or buy in person. Call or stop by and we'll match the right texture, length, and product for your style — ready at your chair with $0 shipping."}
+                : "Buy now and pick up in store, or shop in person. Call or stop by and we'll match the right texture, length, and product for your style — ready at your chair with $0 shipping."}
             </p>
             <div className="mt-5">
               <AddToReserve productSlug={product.slug} name={product.name} priceLabel={product.price} />

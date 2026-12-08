@@ -17,7 +17,7 @@ export default function ShopPage() {
       <p className="eyebrow">In-Store Beauty Supply Showcase</p>
       <h1 className="section-title mt-4">Beauty supplies you can trust.</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-espresso/70">
-        Salon-grade brands and quality hair, ready for pickup at 1071 Portland Ave. Reserve before your appointment for <strong>$0 shipping</strong> and no extra store run. <Link href="/cart" className="font-semibold text-clay underline">View reserve list →</Link>
+        Salon-grade brands and quality hair, ready for pickup at 1071 Portland Ave. Reserve before your appointment for <strong>$0 shipping</strong> and no extra store run. <Link href="/cart" className="font-semibold text-clay underline">View cart →</Link>
       </p>
 
       {categories.map((cat) => (

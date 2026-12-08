@@ -9,8 +9,8 @@ export function CartLink({ className = "" }: { className?: string }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   return (
-    <Link href="/cart" className={`text-sm font-medium text-espresso/80 hover:text-clay ${className}`} aria-label="Reserve list">
-      Reserve list{mounted && count > 0 ? ` (${count})` : ""}
+    <Link href="/cart" className={`text-sm font-medium text-espresso/80 hover:text-clay ${className}`} aria-label="Cart">
+      Cart{mounted && count > 0 ? ` (${count})` : ""}
     </Link>
   );
 }
