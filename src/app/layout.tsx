@@ -18,7 +18,7 @@ const body = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://katieshairboutique.com"),
+  metadataBase: new URL(site.url),
   title: {
     default: `${site.name} | Rochester, NY 14621`,
     template: `%s | ${site.shortName}`,
@@ -41,8 +41,8 @@ function LocalBusinessSchema() {
     description: site.description,
     telephone: site.phone,
     email: site.email,
-    url: "https://katieshairboutique.com",
-    image: "https://katieshairboutique.com/images/katies-logo.png",
+    url: site.url,
+    image: `${site.url}/images/katies-logo.png`,
     priceRange: site.priceRange,
     address: {
       "@type": "PostalAddress",
@@ -70,13 +70,14 @@ function LocalBusinessSchema() {
       { "@type": "LocationFeatureSpecification", name: "Wheelchair-accessible parking", value: true },
       { "@type": "LocationFeatureSpecification", name: "Restroom", value: true },
       { "@type": "LocationFeatureSpecification", name: "In-store beauty supply shopping", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Black-owned & women-owned", value: true },
     ],
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: site.rating.ratingValue,
       reviewCount: site.rating.reviewCount,
     },
-    sameAs: [site.socials.instagram, site.socials.facebook].filter(Boolean),
+    sameAs: [site.socials.instagram, site.socials.facebook, site.socials.tiktok].filter(Boolean),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Hair Services & Beauty Supplies",

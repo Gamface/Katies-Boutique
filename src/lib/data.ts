@@ -30,9 +30,9 @@ export const services: Service[] = [
 ];
 
 export const bundles = [
-  { name: "The Classic Sew-In Bundle", description: "3 Human Hair Bundles + Shampoo, Deep Condition & Full Sew-In Install", price: "Starting at $325", tag: "Most Popular", includes: ["3 bundles (in-stock options)", "Shampoo + deep condition", "Traditional sew-in install", "Styling finish"], stylist: "Mrs. Katie & Alexis" },
-  { name: "The Braid & Glow Package", description: "Braiding Hair Included + Scalp Care Prep + Knotless or Box Braids", price: "Starting at $220", tag: "Protective Style", includes: ["Braiding hair included", "Scalp care prep", "Knotless or box braids", "Moisture finish"], stylist: "Mrs. Katie & Alexis" },
-  { name: "The Healthy Hair Silk & Color Reset", description: "Design Essentials / Nairobi Hydration Steam Treatment + Trim + Silk Press or Color", price: "Starting at $185", tag: "Healthy Hair First", includes: ["Steam hydration treatment", "Trim/healthy-hair check", "Silk press or color service", "Take-home product recommendation"], stylist: "Mrs. Katie & Alexis" },
+  { slug: "classic-sew-in-bundle", maintenanceWeeks: 6, name: "The Classic Sew-In Bundle", description: "3 Human Hair Bundles + Shampoo, Deep Condition & Full Sew-In Install", price: "Starting at $325", tag: "Most Popular", includes: ["3 bundles (in-stock options)", "Shampoo + deep condition", "Traditional sew-in install", "Styling finish"], stylist: "Mrs. Katie & Alexis" },
+  { slug: "braid-and-glow-package", maintenanceWeeks: 6, name: "The Braid & Glow Package", description: "Braiding Hair Included + Scalp Care Prep + Knotless or Box Braids", price: "Starting at $220", tag: "Protective Style", includes: ["Braiding hair included", "Scalp care prep", "Knotless or box braids", "Moisture finish"], stylist: "Mrs. Katie & Alexis" },
+  { slug: "healthy-hair-silk-color-reset", maintenanceWeeks: undefined as number | undefined, name: "The Healthy Hair Silk & Color Reset", description: "Design Essentials / Nairobi Hydration Steam Treatment + Trim + Silk Press or Color", price: "Starting at $185", tag: "Healthy Hair First", includes: ["Steam hydration treatment", "Trim/healthy-hair check", "Silk press or color service", "Take-home product recommendation"], stylist: "Mrs. Katie & Alexis" },
 ];
 
 export type Product = {

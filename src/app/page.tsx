@@ -62,7 +62,7 @@ export default function Home() {
                 <h3 className="mt-5 font-display text-2xl leading-tight text-espresso">{b.name}</h3>
                 <p className="mt-4 flex-1 text-sm leading-7 text-espresso/75">{b.description}</p>
                 <p className="mt-6 font-semibold text-espresso">{b.price}</p>
-                <Link href="/book?bundlePrompt=true" className="btn-primary mt-5 w-full">Book This Bundle</Link>
+                <Link href={`/book?bundle=${b.slug}`} className="btn-primary mt-5 w-full">Book This Bundle</Link>
               </article>
             ))}
           </div>

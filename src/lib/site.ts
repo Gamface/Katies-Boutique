@@ -1,4 +1,11 @@
-﻿export const site = {
+﻿/**
+ * Business + SEO config. Values marked TODO are placeholders: set the real ones here
+ * or via the NEXT_PUBLIC_* env vars before launch (see .env.example).
+ */
+const env = (key: string) => (process.env[key] || "").trim();
+
+export const site = {
+  url: (env("NEXT_PUBLIC_SITE_URL") || "https://www.katieshairboutique.com").replace(/\/$/, ""),
   name: "Katie's Hair Boutique & Beauty Supplies",
   shortName: "Katie's Hair Boutique",
   legalName: "Katie's Hair Boutique & Beauty Supplies",
@@ -6,17 +13,20 @@
   description:
     "Flawless installs, healthy hair, and full beauty supplies under one roof in Rochester, NY. Sew-ins, braids, silk press, color, bundles, and salon-grade products at 1071 Portland Ave.",
   phone: "(585) 342-0100",
-  phoneHref: "tel:5853420100",
+  phoneHref: "tel:+15853420100",
+  phoneE164: "+15853420100",
   email: "hello@katieshairboutique.com",
   address: "1071 Portland Ave, Rochester, NY 14621",
   streetAddress: "1071 Portland Ave",
   city: "Rochester",
   state: "NY",
   zip: "14621",
-  geo: { latitude: 43.1993, longitude: -77.6186 }, // 1071 Portland Ave area; verify before launch
+  geo: { latitude: 43.1993, longitude: -77.6186 }, // TODO: approximate. Copy exact coords from the Google Business Profile pin before launch
   mapUrl: "https://www.google.com/maps/search/?api=1&query=1071+Portland+Ave+Rochester+NY+14621",
-  googleReviewUrl: "https://g.page/r/CY_REPLACE_WITH_KATIES_GOOGLE_REVIEW_LINK/review", // TODO: replace with real Google review link
-  bookingUrl: "https://booksy.com/", // TODO: replace with Katie's real booking link (Square/Booksy/StyleSeat)
+  // TODO: real Google review link (Google Business Profile > "Ask for reviews"). Until set, /review falls back to a Maps search.
+  googleReviewUrl: env("NEXT_PUBLIC_GOOGLE_REVIEW_URL"),
+  // Optional external booking link (Booksy/StyleSeat). The site uses its own /book flow by default.
+  bookingUrl: env("NEXT_PUBLIC_BOOKING_URL") || "/book",
   shopMode: "reserve" as "reserve" | "checkout",
   priceRange: "$$",
   areaServed: ["Rochester, NY", "14621", "Irondequoit", "North Winton Village", "Charlotte", "Maplewood"],
@@ -26,11 +36,13 @@
     { days: "Sunday - Monday", hours: "Closed", opens: "", closes: "", dayOfWeek: ["Sunday", "Monday"] },
   ],
   rating: { ratingValue: "4.6", reviewCount: "31" },
+  // TODO: real profile URLs. Empty values are hidden on the site and left out of the schema.
   socials: {
-    instagram: "https://www.instagram.com/", // TODO: real handle
-    tiktok: "https://www.tiktok.com/", // TODO: real handle
-    facebook: "https://www.facebook.com/", // TODO: real page
+    instagram: env("NEXT_PUBLIC_INSTAGRAM_URL"),
+    tiktok: env("NEXT_PUBLIC_TIKTOK_URL"),
+    facebook: env("NEXT_PUBLIC_FACEBOOK_URL"),
   },
+  amenities: ["Black-owned & women-owned", "Licensed stylists", "In-store beauty supply shop", "Wheelchair-accessible parking", "Restroom", "Credit & debit cards accepted"],
 };
 
 export const navLinks = [

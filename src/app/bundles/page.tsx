@@ -17,7 +17,7 @@ export default function BundlesPage() {
             <h2 className="mt-5 font-display text-3xl leading-tight text-espresso">{b.name}</h2>
             <p className="mt-4 flex-1 text-sm leading-7 text-espresso/75">{b.description}</p>
             <p className="mt-6 text-lg font-semibold text-espresso">{b.price}</p>
-            <Link href="/book" className="btn-primary mt-6">Book This Bundle</Link>
+            <Link href={`/book?bundle=${b.slug}`} className="btn-primary mt-6">Book This Bundle</Link>
           </article>
         ))}
       </div>

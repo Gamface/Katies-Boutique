@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { navLinks, site } from "@/lib/site";
+import { CartLink } from "@/components/cart-link";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -31,8 +32,9 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <a href={site.phoneHref} className="text-sm font-semibold text-espresso hover:text-clay">{site.phone}</a>
+          <CartLink />
           <Link href="/book" className="btn-primary">Book Appointment</Link>
-          <Link href="/login" className="text-sm font-medium text-espresso/70 hover:text-clay">Login</Link>
+          <Link href="/account" className="text-sm font-medium text-espresso/70 hover:text-clay">Account</Link>
         </div>
 
         <button className="inline-flex items-center rounded-md border border-espresso/15 px-3 py-2 text-sm font-medium lg:hidden" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="mobile-nav">
@@ -48,10 +50,11 @@ export function SiteHeader() {
                 {l.label}
               </Link>
             ))}
+            <CartLink className="py-3" />
             <a href={site.phoneHref} className="py-3 text-sm font-semibold text-espresso">{site.phone}</a>
             <div className="mt-2 flex gap-3">
               <Link href="/book" className="btn-primary flex-1" onClick={() => setOpen(false)}>Book Appointment</Link>
-              <Link href="/login" className="btn-outline" onClick={() => setOpen(false)}>Login</Link>
+              <Link href="/account" className="btn-outline" onClick={() => setOpen(false)}>Account</Link>
             </div>
           </nav>
         </div>
