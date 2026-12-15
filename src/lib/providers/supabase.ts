@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BlogPost } from "@/lib/blog";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import type { Booking, BookingStatus, Customer, CustomerInput, DataProvider, Order, OrderStatus, Subscriber } from "./types";
+import type { Customer, CustomerInput, DataProvider, Order, OrderStatus, Subscriber } from "./types";
 import { newToken, normalizeEmail, sha256 } from "./util";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -42,29 +42,6 @@ const toSubscriber = (r: Row): Subscriber => ({
   consentText: r.consent_text,
   confirmedAt: r.confirmed_at,
   unsubscribedAt: r.unsubscribed_at,
-});
-
-const BOOKING_SELECT = "*, customer:customers(full_name, email, phone)";
-const toBooking = (r: Row): Booking => ({
-  id: r.id,
-  customerId: r.customer_id,
-  customerName: r.customer?.full_name ?? null,
-  customerEmail: r.customer?.email ?? null,
-  customerPhone: r.customer?.phone ?? null,
-  serviceSlug: r.service_slug,
-  serviceName: r.service_name,
-  bundleName: r.bundle_name,
-  stylistPreference: r.stylist_preference,
-  preferredDate: r.preferred_date,
-  preferredTime: String(r.preferred_time ?? "").slice(0, 5),
-  status: r.status,
-  notes: r.notes,
-  hairNeeded: r.hair_needed,
-  reminderOptIn: r.reminder_opt_in,
-  maintenanceWeeks: r.maintenance_weeks,
-  followUpDueAt: r.follow_up_due_at,
-  followUpSentAt: r.follow_up_sent_at,
-  createdAt: r.created_at,
 });
 
 const ORDER_SELECT = "*, customer:customers(full_name, email, phone), order_items(*)";
@@ -205,65 +182,6 @@ export const supabaseProvider: DataProvider = {
       return out;
     },
   },
-  bookings: {
-    async create(input) {
-      const c = await upsertCustomer(input.customer);
-      const row = check(
-        await db()
-          .from("bookings")
-          .insert({
-            customer_id: c.id,
-            service_slug: input.serviceSlug,
-            service_name: input.serviceName,
-            bundle_name: input.bundleName,
-            stylist_preference: input.stylistPreference,
-            preferred_date: input.preferredDate,
-            preferred_time: input.preferredTime,
-            notes: input.notes,
-            hair_needed: input.hairNeeded,
-            reminder_opt_in: input.reminderOptIn,
-            maintenance_weeks: input.maintenanceWeeks,
-            follow_up_due_at: input.followUpDueAt,
-          })
-          .select(BOOKING_SELECT)
-          .single(),
-      );
-      return toBooking(row);
-    },
-    async list(opts = {}) {
-      let q = db().from("bookings").select(BOOKING_SELECT).order("preferred_date", { ascending: true }).limit(opts.limit ?? 200);
-      if (opts.status) q = q.eq("status", opts.status);
-      return (check(await q) as Row[]).map(toBooking);
-    },
-    async listForEmail(email) {
-      const ids = await customerIdsForEmail(email);
-      if (!ids.length) return [];
-      return (check(await db().from("bookings").select(BOOKING_SELECT).in("customer_id", ids).order("preferred_date", { ascending: false })) as Row[]).map(toBooking);
-    },
-    async updateStatus(id, status: BookingStatus) {
-      const rows = check(await db().from("bookings").update({ status }).eq("id", id).select(BOOKING_SELECT)) as Row[];
-      if (rows[0] && status === "completed") {
-        await db().from("customers").update({ last_visit_at: new Date().toISOString() }).eq("id", rows[0].customer_id);
-      }
-      return rows[0] ? toBooking(rows[0]) : null;
-    },
-    async dueFollowUps(at) {
-      const rows = check(
-        await db()
-          .from("bookings")
-          .select(BOOKING_SELECT)
-          .eq("reminder_opt_in", true)
-          .is("follow_up_sent_at", null)
-          .neq("status", "cancelled")
-          .lte("follow_up_due_at", at.toISOString())
-          .limit(100),
-      ) as Row[];
-      return rows.map(toBooking);
-    },
-    async markFollowUpSent(id) {
-      check(await db().from("bookings").update({ follow_up_sent_at: new Date().toISOString() }).eq("id", id));
-    },
-  },
   orders: {
     async create(input) {
       const c = await upsertCustomer(input.customer);
@@ -334,5 +252,9 @@ export const supabaseProvider: DataProvider = {
         .insert({ actor_type: entry.actorType, actor_id: entry.actorId, action: entry.action, entity: entry.entity, entity_id: entry.entityId, payload: entry.payload ?? null });
       if (res.error) console.error("[audit] failed to write audit log", res.error.message);
     },
+  },
+  async ping() {
+    const res = await db().from("customers").select("id", { head: true, count: "exact" }).limit(1);
+    if (res.error) throw new Error(`Supabase: ${res.error.message}`);
   },
 };

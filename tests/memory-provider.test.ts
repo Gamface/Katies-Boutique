@@ -14,19 +14,21 @@ describe("memory provider", () => {
     expect((await db.subscribers.stats()).unsubscribed).toBe(1);
   });
 
-  it("creates bookings, links customers and finds due follow-ups", async () => {
-    const b = await db.bookings.create({
-      customer: { email: "client@example.com", fullName: "Client", phone: "5855550123" },
-      serviceSlug: "traditional-sew-in", serviceName: "Traditional Sew-In", bundleName: null, stylistPreference: null,
-      preferredDate: "2026-12-12", preferredTime: "10:00", notes: null, hairNeeded: true, reminderOptIn: true,
-      maintenanceWeeks: 6, followUpDueAt: "2027-01-23T15:00:00.000Z",
+  it("creates pickup orders, links customers and lets staff update them", async () => {
+    const o = await db.orders.create({
+      customer: { email: "Client@Example.com", fullName: "Client", phone: "5855550123" },
+      pickupDate: "2026-12-19", notes: null,
+      items: [{ productSlug: "brazilian-body-wave-bundles", name: "100% Human Hair Bundles", quantity: 2, variant: "22 in", priceLabel: "From $79" }],
     });
-    expect(b.status).toBe("requested");
+    expect(o.status).toBe("reserved");
+    expect(o.customerEmail).toBe("client@example.com");
     expect((await db.customers.list({ search: "client@" })).length).toBe(1);
-    expect(await db.bookings.dueFollowUps(new Date("2027-01-01"))).toHaveLength(0);
-    expect(await db.bookings.dueFollowUps(new Date("2027-02-01"))).toHaveLength(1);
-    await db.bookings.markFollowUpSent(b.id);
-    expect(await db.bookings.dueFollowUps(new Date("2027-02-01"))).toHaveLength(0);
+    expect(await db.orders.listForEmail("CLIENT@example.com")).toHaveLength(1);
+    expect((await db.orders.updateStatus(o.id, "ready"))?.status).toBe("ready");
+  });
+
+  it("answers the daily database ping", async () => {
+    await expect(db.ping()).resolves.toBeUndefined();
   });
 
   it("hides drafts from the public blog", async () => {

@@ -4,8 +4,8 @@ import { getSessionUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getDataProvider } from "@/lib/providers";
 import { signOutAction } from "@/lib/actions/auth";
-import { formatTime } from "@/lib/booking";
 import { FormNotice } from "@/components/form-notice";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "My Account", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ export default async function AccountPage(props: { searchParams: Promise<{ error
     );
   }
   const db = getDataProvider();
-  const [bookings, orders] = await Promise.all([db.bookings.listForEmail(user.email), db.orders.listForEmail(user.email)]);
+  const orders = await db.orders.listForEmail(user.email);
   return (
     <div className="container-shell py-14 sm:py-20">
       <p className="eyebrow">Customer Account</p>
@@ -46,17 +46,11 @@ export default async function AccountPage(props: { searchParams: Promise<{ error
       <FormNotice error={searchParams.error} />
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         <section className="card p-6">
-          <h2 className="font-display text-2xl text-espresso">My bookings</h2>
-          {bookings.length ? (
-            <ul className="mt-4 divide-y divide-espresso/10 text-sm">
-              {bookings.map((b) => (
-                <li key={b.id} className="flex justify-between gap-3 py-3">
-                  <span><strong className="text-espresso">{b.serviceName}</strong><br /><span className="text-espresso/60">{b.preferredDate} · {formatTime(b.preferredTime)}</span></span>
-                  <span className="text-xs uppercase tracking-[0.12em] text-clay">{b.status.replace("_", " ")}</span>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="mt-3 text-sm text-espresso/65">No bookings yet.</p>}
+          <h2 className="font-display text-2xl text-espresso">My appointments</h2>
+          <p className="mt-3 text-sm leading-7 text-espresso/70">
+            Appointments are booked through Square, which emails or texts your confirmation and reminders. To change or cancel one,
+            use the link in that message or call us at <a href={site.phoneHref} className="font-semibold text-clay underline">{site.phone}</a>.
+          </p>
           <Link href="/book" className="btn-primary mt-5">Book Again</Link>
         </section>
         <section className="card p-6">

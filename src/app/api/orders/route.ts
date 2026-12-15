@@ -4,7 +4,7 @@ import { getDataProvider } from "@/lib/providers";
 import { sendEmail } from "@/lib/providers/email";
 import { products } from "@/lib/data";
 import { isBot, isEmail, optStr, phone, str } from "@/lib/validate";
-import { parseDate } from "@/lib/booking";
+import { parseDate } from "@/lib/dates";
 import { site } from "@/lib/site";
 
 export async function POST(request: Request) {

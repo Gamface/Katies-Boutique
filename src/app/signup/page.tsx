@@ -14,7 +14,7 @@ export default async function SignupPage(props: { searchParams: Promise<{ error?
       <div className="mx-auto max-w-lg card p-8">
         <p className="eyebrow">Customer Account</p>
         <h1 className="mt-4 font-display text-4xl text-espresso">Create account</h1>
-        <p className="mt-3 text-sm leading-7 text-espresso/70">Track bookings and pickup orders, save your preferences, and get local offers.</p>
+        <p className="mt-3 text-sm leading-7 text-espresso/70">Track pickup orders, save your preferences, and get local offers.</p>
         <FormNotice error={searchParams.error} />
         <form action={signUpAction} className="mt-8 space-y-4">
           <div><label className="mb-2 block text-sm font-medium text-espresso" htmlFor="name">Full name</label><input id="name" name="fullName" required autoComplete="name" className={field} /></div>

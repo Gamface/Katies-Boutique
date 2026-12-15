@@ -1,5 +1,5 @@
 import { seedPosts, type BlogPost } from "@/lib/blog";
-import type { AgentKey, AuditEntry, Booking, Customer, DataProvider, Order, Subscriber } from "./types";
+import type { AgentKey, AuditEntry, Customer, DataProvider, Order, Subscriber } from "./types";
 import { newId, newToken, normalizeEmail, sha256 } from "./util";
 
 /**
@@ -9,7 +9,6 @@ import { newId, newToken, normalizeEmail, sha256 } from "./util";
 type Store = {
   customers: Customer[];
   subscribers: (Subscriber & { confirmToken: string | null })[];
-  bookings: Booking[];
   orders: Order[];
   posts: BlogPost[];
   audit: (AuditEntry & { createdAt: string })[];
@@ -18,7 +17,7 @@ type Store = {
 const g = globalThis as unknown as { __katiesMemoryStore?: Store };
 function store(): Store {
   if (!g.__katiesMemoryStore) {
-    g.__katiesMemoryStore = { customers: [], subscribers: [], bookings: [], orders: [], posts: seedPosts.map((p) => ({ ...p, source: p.source || "human" })), audit: [] };
+    g.__katiesMemoryStore = { customers: [], subscribers: [], orders: [], posts: seedPosts.map((p) => ({ ...p, source: p.source || "human" })), audit: [] };
   }
   return g.__katiesMemoryStore;
 }
@@ -104,54 +103,6 @@ export const memoryProvider: DataProvider = {
       return out;
     },
   },
-  bookings: {
-    async create(input) {
-      const c = await memoryProvider.customers.upsertByEmail(input.customer);
-      const b: Booking = {
-        id: newId(),
-        customerId: c.id,
-        customerName: c.fullName,
-        customerEmail: c.email,
-        customerPhone: c.phone,
-        serviceSlug: input.serviceSlug,
-        serviceName: input.serviceName,
-        bundleName: input.bundleName,
-        stylistPreference: input.stylistPreference,
-        preferredDate: input.preferredDate,
-        preferredTime: input.preferredTime,
-        status: "requested",
-        notes: input.notes,
-        hairNeeded: input.hairNeeded,
-        reminderOptIn: input.reminderOptIn,
-        maintenanceWeeks: input.maintenanceWeeks,
-        followUpDueAt: input.followUpDueAt,
-        followUpSentAt: null,
-        createdAt: now(),
-      };
-      store().bookings.push(b);
-      return b;
-    },
-    async list(opts = {}) {
-      return store().bookings.filter((b) => !opts.status || b.status === opts.status).sort(byNewest).slice(0, opts.limit ?? 200);
-    },
-    async listForEmail(email) {
-      const e = normalizeEmail(email);
-      return store().bookings.filter((b) => b.customerEmail === e).sort(byNewest);
-    },
-    async updateStatus(id, status) {
-      const b = store().bookings.find((x) => x.id === id);
-      if (!b) return null;
-      b.status = status;
-      return b;
-    },
-    async dueFollowUps(at) {
-      return store().bookings.filter((b) => b.reminderOptIn && b.followUpDueAt && !b.followUpSentAt && b.status !== "cancelled" && new Date(b.followUpDueAt) <= at);
-    },
-    async markFollowUpSent(id) {
-      const b = store().bookings.find((x) => x.id === id);
-      if (b) b.followUpSentAt = now();
-    },
-  },
   orders: {
     async create(input) {
       const c = await memoryProvider.customers.upsertByEmail(input.customer);
@@ -207,4 +158,5 @@ export const memoryProvider: DataProvider = {
       store().audit.push({ ...entry, createdAt: now() });
     },
   },
+  async ping() {},
 };

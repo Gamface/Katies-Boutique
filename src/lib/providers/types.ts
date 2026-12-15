@@ -1,10 +1,8 @@
 import type { BlogPost } from "@/lib/blog";
 
 export type SubscriberStatus = "pending_confirmation" | "active" | "unsubscribed";
-export type BookingStatus = "requested" | "confirmed" | "completed" | "cancelled" | "no_show";
 export type OrderStatus = "reserved" | "ready" | "picked_up" | "cancelled";
 
-export const bookingStatuses: BookingStatus[] = ["requested", "confirmed", "completed", "cancelled", "no_show"];
 export const orderStatuses: OrderStatus[] = ["reserved", "ready", "picked_up", "cancelled"];
 
 export type Customer = {
@@ -34,43 +32,6 @@ export type Subscriber = {
 };
 
 export type SubscribeResult = { subscriber: Subscriber; confirmToken: string | null; created: boolean };
-
-export type Booking = {
-  id: string;
-  customerId: string;
-  customerName: string | null;
-  customerEmail: string | null;
-  customerPhone: string | null;
-  serviceSlug: string | null;
-  serviceName: string;
-  bundleName: string | null;
-  stylistPreference: string | null;
-  preferredDate: string; // YYYY-MM-DD
-  preferredTime: string; // HH:MM (24h)
-  status: BookingStatus;
-  notes: string | null;
-  hairNeeded: boolean;
-  reminderOptIn: boolean;
-  maintenanceWeeks: number | null;
-  followUpDueAt: string | null;
-  followUpSentAt: string | null;
-  createdAt: string;
-};
-
-export type BookingInput = {
-  customer: CustomerInput;
-  serviceSlug: string | null;
-  serviceName: string;
-  bundleName: string | null;
-  stylistPreference: string | null;
-  preferredDate: string;
-  preferredTime: string;
-  notes: string | null;
-  hairNeeded: boolean;
-  reminderOptIn: boolean;
-  maintenanceWeeks: number | null;
-  followUpDueAt: string | null;
-};
 
 export type OrderItem = { productSlug: string; name: string; quantity: number; variant: string | null; priceLabel: string | null };
 
@@ -106,14 +67,6 @@ export interface DataProvider {
     list(opts?: { status?: SubscriberStatus; limit?: number }): Promise<Subscriber[]>;
     stats(): Promise<Record<SubscriberStatus, number>>;
   };
-  bookings: {
-    create(input: BookingInput): Promise<Booking>;
-    list(opts?: { status?: BookingStatus; limit?: number }): Promise<Booking[]>;
-    listForEmail(email: string): Promise<Booking[]>;
-    updateStatus(id: string, status: BookingStatus): Promise<Booking | null>;
-    dueFollowUps(now: Date): Promise<Booking[]>;
-    markFollowUpSent(id: string): Promise<void>;
-  };
   orders: {
     create(input: OrderInput): Promise<Order>;
     list(opts?: { status?: OrderStatus; limit?: number }): Promise<Order[]>;
@@ -133,4 +86,6 @@ export interface DataProvider {
   audit: {
     log(entry: AuditEntry): Promise<void>;
   };
+  /** One tiny read. The daily cron calls it so a free Supabase project never pauses for inactivity. */
+  ping(): Promise<void>;
 }

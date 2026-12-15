@@ -25,7 +25,7 @@ Sign up at `/signup` with Mrs. Katie's and Alexis's emails, then in the SQL edit
 update public.profiles set role = 'admin' where email in ('katie@example.com', 'alexis@example.com');
 ```
 
-They can then open `/admin` (bookings, pickup orders, customers, newsletter, blog publishing).
+They can then open `/admin` (pickup orders, customers, newsletter, blog publishing, and a link to Square for appointments).
 
 ## 4. Optional services
 
@@ -33,12 +33,12 @@ They can then open `/admin` (bookings, pickup orders, customers, newsletter, blo
 |---|---|---|
 | Transactional email | `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` | Default `console` just logs emails. |
 | Newsletter campaigns | `LISTMONK_*` | Confirmed subscribers sync to self-hosted Listmonk. DB stays the consent record. |
-| Maintenance reminders | `CRON_SECRET` | Call `GET /api/cron/follow-ups` daily with `Authorization: Bearer $CRON_SECRET`. |
+| Keep the database awake | `CRON_SECRET` | Call `GET /api/cron/daily` daily with `Authorization: Bearer $CRON_SECRET`. Supabase pauses Free-plan projects with too little activity in a week. |
 | Blog agent | `AGENT_API_KEY` or `node scripts/create-agent-key.mjs` | Agents create drafts and move them to review; only staff publish. |
 
 ## Data model
 
-`profiles` (role) · `customers` (CRM, one per email) · `bookings` (with `follow_up_due_at`) · `orders` + `order_items`
+`profiles` (role) · `customers` (CRM, one per email) · `orders` + `order_items`
 (reserve for pickup) · `newsletter_subscribers` (double opt-in, consent text/time) · `blog_posts` · `agent_api_keys`
-(sha256 hashes) · `audit_log`. RLS is on for every table: customers read their own bookings/orders, staff manage
+(sha256 hashes) · `audit_log`. RLS is on for every table: customers read their own orders, staff manage
 everything, anon can read published posts only. Public forms write through server routes with the service role.

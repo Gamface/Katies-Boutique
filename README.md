@@ -1,7 +1,8 @@
 # Katie's Hair Boutique & Beauty Supplies
 
 Website for Katie's Hair Boutique & Beauty Supplies (https://www.katieshairboutique.com), 1071 Portland Ave, Rochester, NY 14621.
-Salon booking, a reserve-for-pickup beauty supply shop, newsletter, customer accounts, and a staff admin/CRM.
+A reserve-for-pickup beauty supply shop, newsletter, customer accounts and a staff admin/CRM. Appointments are booked
+in **Square Appointments** (the Book buttons go to `NEXT_PUBLIC_BOOKING_URL`); Square sends confirmations and reminders.
 
 **Stack:** Next.js 15 (App Router, React 19) · TypeScript · Tailwind CSS · Supabase (Postgres, Auth, RLS; self-hostable) · zustand.
 
@@ -14,7 +15,7 @@ npm run dev                  # http://localhost:3000
 ```
 
 Without Supabase env vars the site runs in **demo mode**: data lives in memory and resets on restart,
-and `/admin` is open in dev only. Everything else (booking, cart, newsletter) works so you can click through.
+and `/admin` is open in dev only. Everything else (cart, pickup orders, newsletter) works so you can click through.
 
 ## Scripts
 
@@ -43,7 +44,7 @@ See [SUPABASE.md](SUPABASE.md) for database setup, making the stylists admins, e
 
 - `src/lib/providers/` is the data layer (`supabase` or in-memory `memory`). Pages and API routes only call `getDataProvider()`.
 - `supabase/migrations/` holds the schema and Row Level Security policies.
-- Public forms post to `/api/bookings`, `/api/orders` and `/api/newsletter` (validated, honeypot, rate limited).
+- Public forms post to `/api/orders` and `/api/newsletter` (validated, honeypot, rate limited).
 - `/admin` requires a Supabase user whose `profiles.role` is `staff` or `admin`.
 
 ### Blog: single source of truth
@@ -64,8 +65,9 @@ Works on any Node host (Vercel, Netlify, Render, a VPS with `npm run build && np
 
 1. Set the env vars from `.env.example` in the host (at least the Supabase three, `NEXT_PUBLIC_SITE_URL`, email settings, `NEWSLETTER_SECRET`, `CRON_SECRET`).
 2. In Supabase Auth settings, set the Site URL and add `https://<domain>/auth/callback` as a redirect URL.
-3. Schedule a daily `GET /api/cron/follow-ups` with `Authorization: Bearer $CRON_SECRET` (Vercel Cron, GitHub Actions, or system cron).
-4. Point the Google Business Profile website and the counter QR code (`/review`) at the domain.
+3. Schedule a daily `GET /api/cron/daily` with `Authorization: Bearer $CRON_SECRET` (see DEPLOY.md). It keeps a Free-plan Supabase project from pausing in a quiet week.
+4. Set `NEXT_PUBLIC_BOOKING_URL` to the Square Appointments booking link.
+5. Point the Google Business Profile website and the counter QR code (`/review`) at the domain.
 
 Note: the in-memory rate limiter is per server instance. On multi-instance hosting it is best-effort.
 

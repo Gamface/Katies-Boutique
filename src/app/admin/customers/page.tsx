@@ -12,7 +12,7 @@ export default async function AdminCustomersPage(props: { searchParams: Promise<
     <div className="container-shell py-14 sm:py-20">
       <p className="eyebrow">CRM</p>
       <h1 className="section-title mt-4">Customers</h1>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-espresso/70">Profiles are created automatically from bookings, pickup orders, newsletter signups, and accounts.</p>
+      <p className="mt-4 max-w-2xl text-sm leading-7 text-espresso/70">Profiles are created automatically from pickup orders, newsletter signups, and accounts.</p>
       <form className="mt-6 flex max-w-md gap-2">
         <input name="q" defaultValue={q} placeholder="Search name, email, phone" className="w-full rounded-xl border border-espresso/15 bg-white px-4 py-2 text-sm" />
         <button className="btn-outline" type="submit">Search</button>

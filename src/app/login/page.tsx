@@ -16,7 +16,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ error?:
       <div className="mx-auto max-w-lg card p-8">
         <p className="eyebrow">Customer Account</p>
         <h1 className="mt-4 font-display text-4xl text-espresso">Sign in</h1>
-        <p className="mt-3 text-sm leading-7 text-espresso/70">View your bookings and pickup orders, and manage your newsletter preferences.</p>
+        <p className="mt-3 text-sm leading-7 text-espresso/70">View your pickup orders and manage your newsletter preferences.</p>
         <FormNotice error={searchParams.error} notice={searchParams.notice || (!enabled ? "Accounts are in demo mode until Supabase is connected." : undefined)} />
         <form action={signInAction} className="mt-8 space-y-4">
           <input type="hidden" name="next" value={searchParams.next || "/account"} />

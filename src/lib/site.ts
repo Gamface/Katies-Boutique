@@ -25,8 +25,10 @@ export const site = {
   mapUrl: "https://www.google.com/maps/search/?api=1&query=1071+Portland+Ave+Rochester+NY+14621",
   // TODO: real Google review link (Google Business Profile > "Ask for reviews"). Until set, /review falls back to a Maps search.
   googleReviewUrl: env("NEXT_PUBLIC_GOOGLE_REVIEW_URL"),
-  // Optional external booking link (Booksy/StyleSeat). The site uses its own /book flow by default.
-  bookingUrl: env("NEXT_PUBLIC_BOOKING_URL") || "/book",
+  // Katie's Square Appointments booking site (Square Dashboard > Appointments > Online booking > copy the link).
+  // Appointments, reminders and no-show protection live in Square. Empty = /book asks customers to call.
+  bookingUrl: env("NEXT_PUBLIC_BOOKING_URL"),
+  squareDashboardUrl: "https://squareup.com/dashboard",
   shopMode: "reserve" as "reserve" | "checkout",
   priceRange: "$$",
   areaServed: ["Rochester, NY", "14621", "Irondequoit", "North Winton Village", "Charlotte", "Maplewood"],

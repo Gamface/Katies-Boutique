@@ -70,39 +70,11 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- ---------------------------------------------------------------------------
--- Bookings (custom booking requests; staff confirm)
--- follow_up_due_at drives 4-8 week maintenance / takedown reminder emails.
--- ---------------------------------------------------------------------------
-create table if not exists public.bookings (
-  id uuid primary key default gen_random_uuid(),
-  customer_id uuid not null references public.customers (id) on delete cascade,
-  service_slug text,
-  service_name text not null,
-  bundle_name text,
-  stylist_preference text,
-  preferred_date date not null,
-  preferred_time time not null,
-  status text not null default 'requested' check (status in ('requested', 'confirmed', 'completed', 'cancelled', 'no_show')),
-  notes text,
-  hair_needed boolean not null default false,
-  reminder_opt_in boolean not null default false,
-  maintenance_weeks int,
-  follow_up_due_at timestamptz,
-  follow_up_sent_at timestamptz,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-create index if not exists bookings_customer_idx on public.bookings (customer_id);
-create index if not exists bookings_date_idx on public.bookings (preferred_date);
-create index if not exists bookings_follow_up_idx on public.bookings (follow_up_due_at) where follow_up_sent_at is null;
-
--- ---------------------------------------------------------------------------
 -- Reserve-for-pickup orders
 -- ---------------------------------------------------------------------------
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   customer_id uuid not null references public.customers (id) on delete cascade,
-  booking_id uuid references public.bookings (id) on delete set null,
   status text not null default 'reserved' check (status in ('reserved', 'ready', 'picked_up', 'cancelled')),
   pickup_date date,
   notes text,
@@ -210,7 +182,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['customers', 'bookings', 'orders', 'blog_posts'] loop
+  foreach t in array array['customers', 'orders', 'blog_posts'] loop
     execute format('drop trigger if exists touch_%1$s on public.%1$s', t);
     execute format('create trigger touch_%1$s before update on public.%1$s for each row execute function public.touch_updated_at()', t);
   end loop;
@@ -224,7 +196,6 @@ end $$;
 -- ---------------------------------------------------------------------------
 alter table public.profiles enable row level security;
 alter table public.customers enable row level security;
-alter table public.bookings enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.newsletter_subscribers enable row level security;
@@ -245,13 +216,6 @@ drop policy if exists "customers: self read" on public.customers;
 create policy "customers: self read" on public.customers for select using (profile_id = auth.uid());
 drop policy if exists "customers: staff manage" on public.customers;
 create policy "customers: staff manage" on public.customers for all using (public.is_staff()) with check (public.is_staff());
-
--- bookings
-drop policy if exists "bookings: self read" on public.bookings;
-create policy "bookings: self read" on public.bookings for select
-  using (exists (select 1 from public.customers c where c.id = customer_id and c.profile_id = auth.uid()));
-drop policy if exists "bookings: staff manage" on public.bookings;
-create policy "bookings: staff manage" on public.bookings for all using (public.is_staff()) with check (public.is_staff());
 
 -- orders + items
 drop policy if exists "orders: self read" on public.orders;
