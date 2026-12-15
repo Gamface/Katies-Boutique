@@ -248,3 +248,11 @@ drop policy if exists "agent keys: staff read" on public.agent_api_keys;
 create policy "agent keys: staff read" on public.agent_api_keys for select using (public.is_staff());
 drop policy if exists "audit: staff read" on public.audit_log;
 create policy "audit: staff read" on public.audit_log for select using (public.is_staff());
+
+-- ---------------------------------------------------------------------------
+-- Data API access. Newer Supabase projects don't grant it to new tables by default.
+-- Every table above has RLS on, so the policies still decide who sees which rows.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
