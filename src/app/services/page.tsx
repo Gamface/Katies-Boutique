@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { services } from "@/lib/data";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { getFaqsFor } from "@/lib/faq";
+import { breadcrumbSchema } from "@/lib/schema";
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
 
-export const metadata: Metadata = {
-  title: "Services & Pricing",
-  description: "Sew-ins, braids, silk press, color, and healthy hair treatments in Rochester, NY 14621. Transparent pricing and durations with Mrs. Katie & Alexis.",
-};
+export const metadata = pageMeta({
+  title: "Hair Services & Pricing in Rochester, NY 14621",
+  description: "Sew-ins, knotless and box braids, silk press, color and healthy-hair treatments on Portland Ave in northeast Rochester, NY 14621. Starting prices and times for every service with Mrs. Katie & Alexis.",
+  path: "/services",
+});
 
 const tabs = [
   { key: "sewins", label: "Sew-Ins & Extensions" },
@@ -17,6 +22,7 @@ const tabs = [
 export default function ServicesPage() {
   return (
     <div className="container-shell py-14 sm:py-20">
+      <JsonLd nodes={[breadcrumbSchema([{ name: "Services & Pricing", path: "/services" }])]} />
       <p className="eyebrow">Services & Transparent Pricing</p>
       <h1 className="section-title mt-4">The service menu.</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-espresso/70">
@@ -50,7 +56,7 @@ export default function ServicesPage() {
                 </thead>
                 <tbody>
                   {services.filter((s) => s.category === tab.key).map((s) => (
-                    <tr key={s.slug} className="border-t border-espresso/8 align-top">
+                    <tr key={s.slug} id={s.slug} className="scroll-mt-28 border-t border-espresso/8 align-top">
                       <td className="px-5 py-4">
                         <div className="font-medium text-espresso">{s.name}</div>
                         <div className="mt-1 text-xs leading-5 text-espresso/60">{s.includes}</div>
@@ -76,6 +82,8 @@ export default function ServicesPage() {
       <div className="mt-10 rounded-2xl border border-gold/20 bg-gold/10 p-6 text-sm leading-7 text-espresso/80">
         <strong>Booking policy:</strong> Appointments are recommended; walk-ins welcome based on chair availability. A deposit may be required for select services. Credit & debit cards accepted. Please call <a className="text-clay underline" href="tel:5853420100">(585) 342-0100</a> for same-day availability.
       </div>
+
+      <FaqSection faqs={getFaqsFor("services", 5)} title="Service questions" />
     </div>
   );
 }

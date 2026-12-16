@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Admin" };
+export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
 const cards = [
   { title: "CRM Customers", desc: "Search customers, view history, notes, tags, and consent.", href: "/admin/customers" },

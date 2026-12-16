@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllPosts, getPostBySlug } from "@/lib/blog";
+import { pageMeta } from "@/lib/seo";
+import { blogPostingSchema, breadcrumbSchema } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
@@ -9,7 +12,9 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const post = getPostBySlug(params.slug);
-  return post ? { title: post.title, description: post.excerpt } : {};
+  if (!post) return {};
+  const meta = pageMeta({ title: post.title, description: post.excerpt, path: `/blog/${post.slug}` });
+  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: post.date } };
 }
 
 export default function BlogPostPage({ params }: { params: { slug: string } }) {
@@ -17,6 +22,7 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
   if (!post) return notFound();
   return (
     <div className="container-shell py-14 sm:py-20">
+      <JsonLd nodes={[blogPostingSchema(post), breadcrumbSchema([{ name: "Blog", path: "/blog" }, { name: post.title, path: `/blog/${post.slug}` }])]} />
       <div className="mx-auto max-w-3xl">
         <Link href="/blog" className="text-sm font-medium text-clay hover:text-gold">← Back to blog</Link>
         <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-clay">{post.date} • {post.author}</p>

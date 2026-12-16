@@ -1,11 +1,24 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { products } from "@/lib/data";
 import { site } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
+import { breadcrumbSchema, productSchema } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
+}
+
+export function generateMetadata({ params }: { params: { slug: string } }) {
+  const p = products.find((x) => x.slug === params.slug);
+  if (!p) return {};
+  return pageMeta({
+    title: `${p.name} in Rochester, NY`,
+    description: `${p.description} ${p.price} at Katie's beauty supply, ${site.address}. Reserve for in-store pickup.`,
+    path: `/shop/${p.slug}`,
+  });
 }
 
 export default function ProductPage({ params }: { params: { slug: string } }) {
@@ -13,6 +26,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
   if (!product) return notFound();
   return (
     <div className="container-shell py-14 sm:py-20">
+      <JsonLd nodes={[productSchema(product), breadcrumbSchema([{ name: "Beauty Supplies", path: "/shop" }, { name: product.name, path: `/shop/${product.slug}` }])]} />
       <Link href="/shop" className="text-sm font-medium text-clay hover:text-gold">← Back to supplies</Link>
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
         <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand">

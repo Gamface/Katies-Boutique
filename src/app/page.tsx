@@ -1,24 +1,55 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
-import { site } from "@/lib/site";
-import { bundles, products, services, testimonials, galleryItems } from "@/lib/data";
+import { site, fact, amenityList, yearsInBusiness } from "@/lib/site";
+import { bundles, products, services, testimonials, galleryItems, galleryAlt } from "@/lib/data";
+import { getFaqs } from "@/lib/faq";
+import { pageMeta } from "@/lib/seo";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { FaqSection } from "@/components/faq-section";
+import { ServiceArea } from "@/components/service-area";
 
-const trust = ["★ 4.6 Google Rating", "25+ Years in Rochester", "Walk-In Supply Shop", "Wheelchair-Accessible Parking"];
+export const metadata = {
+  ...pageMeta({
+    title: "Hair Salon & Beauty Supply in Rochester, NY 14621",
+    description: "Sew-ins, braids, silk press and color plus a full beauty supply store on Portland Ave in northeast Rochester, NY 14621. Buy your hair and get it installed in one stop with Mrs. Katie & Alexis.",
+    path: "/",
+  }),
+  title: { absolute: `${site.name} | Hair Salon & Beauty Supply, Rochester NY 14621` },
+};
+
+function trustBadges() {
+  const rating = fact("googleRating");
+  const years = yearsInBusiness();
+  return [
+    rating ? `★ ${rating.ratingValue} Google Rating` : null,
+    years ? `${years}+ Years in Rochester` : null,
+    "Walk-In Supply Shop",
+    "Hair + Install in One Stop",
+    fact("wheelchairParking") ? "Wheelchair-Accessible Parking" : null,
+  ].filter((t): t is string => t !== null).slice(0, 4);
+}
+
+function brandLine() {
+  const brands = fact("brands");
+  if (!brands?.length) return "professional salon haircare lines";
+  const shown = brands.slice(0, 3);
+  return `professional salon brands like ${shown.slice(0, -1).join(", ")}${shown.length > 1 ? ", and " : ""}${shown[shown.length - 1]}`;
+}
 
 export default function Home() {
   const featuredServices = services.slice(0, 8);
+  const trust = trustBadges();
   return (
     <>
       <section className="relative overflow-hidden border-b border-espresso/10 bg-ivory">
         <div className="container-shell grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
           <div>
-            <p className="eyebrow">{site.address.toUpperCase()} • ROCHESTER, NY 14621 • BLACK- & WOMEN-OWNED</p>
+            <p className="eyebrow">{site.streetAddress.toUpperCase()} • ROCHESTER, NY 14621{fact("blackWomenOwned") ? " • BLACK- & WOMEN-OWNED" : ""}</p>
             <h1 className="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-espresso sm:text-5xl lg:text-6xl">
               Flawless Installs, Healthy Hair & Full Beauty Supplies <span className="text-clay">Under One Roof.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-espresso/75 sm:text-lg">
-              From custom sew-ins and braids to professional salon brands like Nairobi, Matrix, and Design Essentials—get the hair and the style in one trusted stop.
+              From custom sew-ins and braids to {brandLine()}—get the hair and the style in one trusted stop in northeast Rochester.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link href="/book" className="btn-primary">Book Your Chair</Link>
@@ -34,10 +65,10 @@ export default function Home() {
           <div className="relative">
             <div className="grid grid-cols-2 gap-4">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand">
-                <Image src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=80" alt="Finished sleek hair style" fill className="object-cover" priority />
+                <Image src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=80" alt="Sleek silk press with a glossy, straight finish" fill className="object-cover" priority />
               </div>
               <div className="relative mt-10 aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand">
-                <Image src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=1000&q=80" alt="Salon beauty supply shelves" fill className="object-cover" />
+                <Image src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=1000&q=80" alt="Beauty supply shelves stocked with professional haircare products" fill className="object-cover" />
               </div>
             </div>
             <div className="absolute -bottom-5 left-4 rounded-2xl border border-gold/30 bg-espresso px-5 py-4 text-ivory shadow-soft">
@@ -169,7 +200,7 @@ export default function Home() {
           <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {galleryItems.map((g) => (
               <figure key={g.label} className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
-                <Image src={g.src} alt={g.alt} fill className="object-cover transition duration-500 group-hover:scale-[1.03]" />
+                <Image src={g.src} alt={galleryAlt(g)} fill className="object-cover transition duration-500 group-hover:scale-[1.03]" />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-espresso/75 to-transparent p-4">
                   <div className="text-sm font-medium text-ivory">{g.label}</div>
                   <div className="mt-1 text-[11px] text-ivory/75">Styled by {g.stylist}</div>
@@ -180,7 +211,14 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="container-shell">
+        <FaqSection faqs={getFaqs().slice(0, 6)} title="Quick answers before you visit" />
+      </div>
+
       <section className="border-t border-espresso/10 bg-white py-16 sm:py-20">
+        <div className="container-shell mb-8">
+          <ServiceArea />
+        </div>
         <div className="container-shell grid gap-8 lg:grid-cols-2">
           <div className="card p-8">
             <p className="eyebrow">Visit the Boutique</p>
@@ -189,7 +227,7 @@ export default function Home() {
               <p><span className="font-semibold text-espresso">Address:</span><br />{site.address}</p>
               <p><span className="font-semibold text-espresso">Hours:</span><br />Tuesday–Friday: 10:00 AM – 5:00 PM<br />Saturday: 9:00 AM – 3:00 PM<br />Sunday–Monday: Closed</p>
               <p><span className="font-semibold text-espresso">Phone:</span><br /><a href={site.phoneHref} className="text-clay underline underline-offset-4">{site.phone}</a></p>
-              <p><span className="font-semibold text-espresso">Amenities:</span><br />Restroom on-site • Wheelchair-accessible parking • Major credit/debit cards accepted</p>
+              <p><span className="font-semibold text-espresso">Amenities:</span><br />{amenityList().join(" • ")}</p>
             </div>
             <div className="mt-8 flex flex-wrap gap-4">
               <a href={site.mapUrl} target="_blank" rel="noreferrer" className="btn-primary">Get Directions</a>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Create Account" };
+export const metadata: Metadata = { title: "Create Account", robots: { index: false, follow: false } };
 
 export default function SignupPage() {
   return (
