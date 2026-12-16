@@ -1,4 +1,4 @@
-﻿export type Service = {
+export type Service = {
   slug: string;
   name: string;
   duration: string;
@@ -61,9 +61,34 @@ export const testimonials = [
   { name: "Loyal Customer", quote: "Love that I can buy my hair and get it installed in one place. Honest advice and beautiful results every time.", rating: 5 },
 ];
 
-export const galleryItems = [
-  { src: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80", alt: "Sleek silk press style", label: "Silk Press", stylist: "Mrs. Katie & Alexis", service: "Silk Press + Trim" },
-  { src: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=900&q=80", alt: "Protective knotless braids", label: "Knotless Braids", stylist: "Alexis", service: "Knotless Braids" },
-  { src: "https://images.unsplash.com/photo-1634449571010-02389ed0f9b0?auto=format&fit=crop&w=900&q=80", alt: "Sew-in extension install", label: "Sew-In Install", stylist: "Mrs. Katie", service: "Traditional Sew-In" },
-  { src: "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=900&q=80", alt: "Salon beauty products shelf", label: "Beauty Supplies", stylist: "Mrs. Katie & Alexis", service: "In-Store Product Match" },
+export type GalleryItem = {
+  src: string;
+  label: string;
+  stylist: string;
+  service: string;
+  /** What the photo shows: texture, technique, finish. Written for screen readers and image search. */
+  look: string;
+  /**
+   * true while the photo is a stock placeholder. Alt text then describes the look
+   * without claiming it is Katie's work. Set false when you swap in a real client photo.
+   */
+  stockPhoto: boolean;
+};
+
+/**
+ * Descriptive alt text. Real photos credit the stylist and the shop;
+ * stock placeholders only describe the look and the service offered.
+ * Example (real photo): "Traditional sew-in with leave-out on natural hair by Alexis at Katie's Hair Boutique, Rochester NY"
+ */
+export function galleryAlt(g: Pick<GalleryItem, "look" | "stylist" | "service" | "stockPhoto">) {
+  return g.stockPhoto
+    ? `${g.look} (example of our ${g.service.toLowerCase()} service)`
+    : `${g.look} by ${g.stylist} at Katie's Hair Boutique, Rochester NY`;
+}
+
+export const galleryItems: GalleryItem[] = [
+  { src: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80", look: "Sleek, shoulder-length silk press with a straight, glossy finish", label: "Silk Press", stylist: "Mrs. Katie & Alexis", service: "Silk Press + Trim", stockPhoto: true },
+  { src: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=900&q=80", look: "Long knotless box braids, a lightweight protective style", label: "Knotless Braids", stylist: "Alexis", service: "Knotless Braids", stockPhoto: true },
+  { src: "https://images.unsplash.com/photo-1634449571010-02389ed0f9b0?auto=format&fit=crop&w=900&q=80", look: "Full sew-in with human hair bundles and soft, voluminous curls", label: "Sew-In Install", stylist: "Mrs. Katie", service: "Traditional Sew-In", stockPhoto: true },
+  { src: "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=900&q=80", look: "Shelf of professional haircare products for moisture and styling", label: "Beauty Supplies", stylist: "Mrs. Katie & Alexis", service: "In-Store Product Match", stockPhoto: true },
 ];

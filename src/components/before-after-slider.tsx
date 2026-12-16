@@ -1,18 +1,19 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import Image from "next/image";
 
 export function BeforeAfterSlider({
   before,
   after,
-  alt,
-}: { before: string; after: string; alt: string }) {
+  beforeAlt,
+  afterAlt,
+}: { before: string; after: string; beforeAlt: string; afterAlt: string }) {
   const [pos, setPos] = useState(50);
   return (
     <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand select-none">
-      <Image src={after} alt={`${alt} after`} fill className="object-cover" />
+      <Image src={after} alt={`After: ${afterAlt}`} fill className="object-cover" />
       <div className="absolute inset-0 overflow-hidden" style={{ width: `${pos}%` }}>
-        <Image src={before} alt={`${alt} before`} fill className="object-cover" style={{ minWidth: "100%", width: "calc(100% * 100 / " + Math.max(pos, 1) + ")" }} />
+        <Image src={before} alt={`Before: ${beforeAlt}`} fill className="object-cover" style={{ minWidth: "100%", width: "calc(100% * 100 / " + Math.max(pos, 1) + ")" }} />
       </div>
       <div className="absolute inset-y-0" style={{ left: `${pos}%` }}>
         <div className="h-full w-0.5 -translate-x-1/2 bg-white shadow" />

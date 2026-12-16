@@ -1,19 +1,26 @@
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { site, amenityList, yearsInBusiness } from "@/lib/site";
 import { NewsletterForm } from "@/components/newsletter-form";
 
 export function SiteFooter() {
+  const years = yearsInBusiness();
+  const socials = [
+    { label: "Instagram", href: site.socials.instagram },
+    { label: "TikTok", href: site.socials.tiktok },
+    { label: "Facebook", href: site.socials.facebook },
+  ].filter((s) => s.href);
   return (
     <footer className="border-t border-espresso/10 bg-espresso text-ivory">
       <div className="container-shell grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="font-display text-3xl font-semibold tracking-wide">KATIE’S</div>
           <p className="mt-1 text-xs font-semibold tracking-[0.24em] text-gold">HAIR BOUTIQUE & BEAUTY SUPPLIES</p>
-          <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/75">{site.tagline} Trusted Rochester haircare and beauty supplies for over 25 years.</p>
-          <div className="mt-5 flex gap-3 text-sm text-gold">
-            <a href={site.socials.instagram} className="hover:text-white">Instagram</a>
-            <a href={site.socials.tiktok} className="hover:text-white">TikTok</a>
-          </div>
+          <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/75">{site.tagline} Trusted Rochester haircare and beauty supplies{years ? ` for over ${years} years` : ""}.</p>
+          {socials.length > 0 && (
+            <div className="mt-5 flex gap-3 text-sm text-gold">
+              {socials.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noreferrer me" className="hover:text-white">{s.label}</a>)}
+            </div>
+          )}
         </div>
 
         <div>
@@ -33,6 +40,8 @@ export function SiteFooter() {
             <li><Link href="/bundles" className="hover:text-gold">Hair + Install Bundles</Link></li>
             <li><Link href="/shop" className="hover:text-gold">Beauty Supplies</Link></li>
             <li><Link href="/blog" className="hover:text-gold">Haircare Blog</Link></li>
+            <li><Link href="/faq" className="hover:text-gold">FAQ</Link></li>
+            <li><Link href="/contact" className="hover:text-gold">Location & Hours</Link></li>
             <li><Link href="/book" className="hover:text-gold">Book Appointment</Link></li>
             <li><Link href="/login" className="hover:text-gold">Customer Login</Link></li>
           </ul>
@@ -50,7 +59,7 @@ export function SiteFooter() {
           <div className="flex gap-4">
             <Link href="/privacy" className="hover:text-gold">Privacy</Link>
             <Link href="/terms" className="hover:text-gold">Terms</Link>
-            <span>Wheelchair-accessible parking • Cards accepted</span>
+            <span>{amenityList().join(" • ")}</span>
           </div>
         </div>
       </div>

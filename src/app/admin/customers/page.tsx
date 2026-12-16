@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "CRM Customers" };
+export const metadata: Metadata = { title: "CRM Customers", robots: { index: false, follow: false } };
 
 const rows = [
   { name: "Sample Customer", contact: "(585) 000-0000", tag: "new", last: "—", notes: "Placeholder row. Connect Supabase `customers` table." },

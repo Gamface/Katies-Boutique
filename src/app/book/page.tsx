@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { site, fact } from "@/lib/site";
 import { services, bundles } from "@/lib/data";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Book Appointment",
-  description: "Book your hair appointment at Katie's Hair Boutique & Beauty Supplies in Rochester, NY 14621. Sew-ins, braids, silk press, color, and bundles.",
-};
+export const metadata = pageMeta({
+  title: "Book a Hair Appointment",
+  description: "Book your hair appointment at Katie's Hair Boutique & Beauty Supplies in Rochester, NY 14621. Sew-ins, braids, silk press, color, and hair + install bundles. Walk-ins welcome when a chair is free.",
+  path: "/book",
+});
 
 export default function BookPage({ searchParams }: { searchParams: { service?: string; bundlePrompt?: string } }) {
   const selected = services.find((s) => s.slug === searchParams.service);
@@ -85,7 +86,7 @@ export default function BookPage({ searchParams }: { searchParams: { service?: s
             <li><strong className="text-espresso">Deposits:</strong> A deposit may be required for select services/packages (configured in booking provider).</li>
             <li><strong className="text-espresso">Cancellations:</strong> Please provide 24 hours notice when possible so we can offer the slot to another client.</li>
             <li><strong className="text-espresso">Payments:</strong> Major credit & debit cards accepted.</li>
-            <li><strong className="text-espresso">Location:</strong> {site.address} (wheelchair-accessible parking).</li>
+            <li><strong className="text-espresso">Location:</strong> {site.address}{fact("wheelchairParking") ? " (wheelchair-accessible parking)" : ""}.</li>
           </ul>
           <div className="mt-8 rounded-xl border border-espresso/10 bg-white p-4 text-sm leading-7 text-espresso/70">
             <strong className="text-espresso">After your appointment:</strong> we can set a 4–8 week maintenance reminder (by opt-in) so you never miss a takedown or refresh.

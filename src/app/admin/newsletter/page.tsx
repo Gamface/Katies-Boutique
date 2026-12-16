@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Newsletter Admin" };
+export const metadata: Metadata = { title: "Newsletter Admin", robots: { index: false, follow: false } };
 
 export default function AdminNewsletterPage() {
   return (

@@ -1,18 +1,24 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { products } from "@/lib/data";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { getFaqsFor } from "@/lib/faq";
+import { breadcrumbSchema } from "@/lib/schema";
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
 
-export const metadata: Metadata = {
-  title: "Beauty Supplies",
-  description: "Shop in-store beauty supplies in Rochester, NY 14621: human hair bundles, closures, Nairobi, Design Essentials, hot tools, and satin protection.",
-};
+export const metadata = pageMeta({
+  title: "Beauty Supply Store: Human Hair Bundles & Braiding Hair, Rochester NY",
+  description: "In-store beauty supply on Portland Ave in Rochester, NY 14621: 100% human hair bundles, closures and frontals, braiding hair, professional haircare, hot tools and satin bonnets. Reserve for pickup before your appointment.",
+  path: "/shop",
+});
 
 const categories = ["Human Hair & Weaves", "Professional Haircare Lines", "Hot Tools & Styling Essentials"];
 
 export default function ShopPage() {
   return (
     <div className="container-shell py-14 sm:py-20">
+      <JsonLd nodes={[breadcrumbSchema([{ name: "Beauty Supplies", path: "/shop" }])]} />
       <p className="eyebrow">In-Store Beauty Supply Showcase</p>
       <h1 className="section-title mt-4">Beauty supplies you can trust.</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-espresso/70">
@@ -47,6 +53,7 @@ export default function ShopPage() {
           </div>
         </section>
       ))}
+      <FaqSection faqs={getFaqsFor("shop")} title="Beauty supply questions" />
     </div>
   );
 }
