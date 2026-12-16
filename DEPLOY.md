@@ -46,7 +46,7 @@ nano /opt/katies-boutique/.env
 
 `NEWSLETTER_SECRET`, `CRON_SECRET` and `AGENT_API_KEY` were generated for you. Fill in what you have; empty values are fine for a first launch:
 
-- **Supabase** (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). Without them the site runs in **demo mode** and does not save bookings, orders or sign-ups. See `SUPABASE.md`.
+- **Supabase** (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). Without them the site runs in **demo mode** and does not save orders or sign-ups. See `SUPABASE.md`.
 - **Business links**: Google review URL, Instagram, Facebook, TikTok.
 - **Email**: `EMAIL_PROVIDER=resend` plus `RESEND_API_KEY` to send real emails.
 
@@ -97,13 +97,22 @@ After this, every merge to `main` deploys by itself.
 
 Until `VPS_HOST` is set, the workflow skips itself instead of failing.
 
-## 6. Daily follow-up emails (after the Supabase PR is merged)
+## 6. Daily database check
 
-The booking follow-up reminders need a daily call. On the server, as root, `crontab -e` and add (9 AM server time):
+Supabase pauses a Free-plan project when it sees too little activity in a week. A daily call keeps it awake.
+On the server, as root, `crontab -e` and add (9 AM server time):
 
 ```
-0 9 * * * . /opt/katies-boutique/.env; curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://www.katieshairboutique.com/api/cron/follow-ups >/dev/null
+0 9 * * * . /opt/katies-boutique/.env; curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://www.katieshairboutique.com/api/cron/daily >/dev/null
 ```
+
+Free projects have no automatic backups. Export the database now and then (Supabase dashboard → Database → Backups,
+or `supabase db dump`).
+
+## 7. Square booking link
+
+Square Dashboard → **Appointments → Online booking** → copy the booking site link, put it in `.env` as
+`NEXT_PUBLIC_BOOKING_URL=...`, and redeploy (step 4). Until it is set, the Book page asks customers to call.
 
 ---
 

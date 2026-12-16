@@ -1,28 +1,39 @@
 import type { Metadata } from "next";
+import { getDataProvider } from "@/lib/providers";
+import { AdminTable } from "@/components/admin-table";
 
-export const metadata: Metadata = { title: "Newsletter Admin" };
+export const metadata: Metadata = { title: "Newsletter Admin", robots: { index: false } };
 
-export default function AdminNewsletterPage() {
+export default async function AdminNewsletterPage() {
+  const db = getDataProvider();
+  const [stats, subscribers] = await Promise.all([db.subscribers.stats(), db.subscribers.list()]);
+  const alerts = subscribers.filter((s) => s.status === "active" && s.tags.includes("walkin-restock-alerts")).length;
   return (
     <div className="container-shell py-14 sm:py-20">
       <p className="eyebrow">Newsletter</p>
-      <h1 className="section-title mt-4">Subscribers & campaigns</h1>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-espresso/70">Manage newsletter subscribers, segments, and campaigns. Provider integration is pluggable (default: Resend; alternatives: Brevo/Mailchimp).</p>
-      <div className="mt-10 grid gap-6 lg:grid-cols-2">
-        <div className="card p-6">
-          <h2 className="font-display text-2xl text-espresso">Subscribers</h2>
-          <p className="mt-3 text-sm leading-7 text-espresso/70">Connect to `newsletter_subscribers` table to show active/pending/unsubscribed counts, consent source, and export.</p>
-          <div className="mt-6 rounded-xl bg-ivory p-4 text-sm text-espresso/70">API scaffold: <code>/api/newsletter</code></div>
-        </div>
-        <div className="card p-6">
-          <h2 className="font-display text-2xl text-espresso">Campaign draft (MVP)</h2>
-          <form className="mt-4 space-y-4">
-            <input className="w-full rounded-xl border border-espresso/15 px-4 py-3 text-sm" placeholder="Subject line" />
-            <textarea className="min-h-40 w-full rounded-xl border border-espresso/15 px-4 py-3 text-sm" placeholder="Write your promo or hair tip..." />
-            <button type="button" className="btn-primary">Save Draft (coming soon)</button>
-          </form>
-        </div>
+      <h1 className="section-title mt-4">Subscribers</h1>
+      <p className="mt-4 max-w-2xl text-sm leading-7 text-espresso/70">Double opt-in with consent logged here. Confirmed subscribers sync to Listmonk for campaigns when LISTMONK_URL is set.</p>
+      <div className="mt-8 grid gap-4 sm:grid-cols-4">
+        {[
+          ["Active", stats.active],
+          ["Pending", stats.pending_confirmation],
+          ["Unsubscribed", stats.unsubscribed],
+          ["Walk-in / restock alerts", alerts],
+        ].map(([label, value]) => (
+          <div key={label} className="card p-5"><div className="font-display text-3xl text-espresso">{value}</div><div className="text-sm text-espresso/65">{label}</div></div>
+        ))}
       </div>
+      <AdminTable headers={["Email", "Status", "Tags", "Source", "Consent"]} empty={!subscribers.length}>
+        {subscribers.map((s) => (
+          <tr key={s.id} className="border-t border-espresso/10">
+            <td className="px-5 py-4">{s.email}</td>
+            <td className="px-5 py-4">{s.status.replace("_", " ")}</td>
+            <td className="px-5 py-4 text-xs">{s.tags.join(", ")}</td>
+            <td className="px-5 py-4">{s.source}</td>
+            <td className="px-5 py-4 text-xs">{s.consentAt.slice(0, 10)}{s.confirmedAt && ` · confirmed ${s.confirmedAt.slice(0, 10)}`}</td>
+          </tr>
+        ))}
+      </AdminTable>
     </div>
   );
 }

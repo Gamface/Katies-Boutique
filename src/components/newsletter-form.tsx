@@ -5,6 +5,8 @@ import { useState } from "react";
 export function NewsletterForm({ tone = "light", source = "website" }: { tone?: "light" | "dark"; source?: string }) {
   const [email, setEmail] = useState("");
   const [walkInAlerts, setWalkInAlerts] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [company, setCompany] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -16,7 +18,7 @@ export function NewsletterForm({ tone = "light", source = "website" }: { tone?: 
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, source, tags: walkInAlerts ? ["newsletter", "walkin-restock-alerts"] : ["newsletter"] }),
+        body: JSON.stringify({ email, source, consent, company, tags: walkInAlerts ? ["newsletter", "walkin-restock-alerts"] : ["newsletter"] }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong");
@@ -24,6 +26,7 @@ export function NewsletterForm({ tone = "light", source = "website" }: { tone?: 
       setMessage("Thanks! Please check your email to confirm your subscription.");
       setEmail("");
       setWalkInAlerts(false);
+      setConsent(false);
     } catch (err) {
       setStatus("error");
       setMessage(err instanceof Error ? err.message : "Could not subscribe.");
@@ -48,6 +51,11 @@ export function NewsletterForm({ tone = "light", source = "website" }: { tone?: 
         placeholder="Enter your email"
         className={inputClass}
       />
+      <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={company} onChange={(e) => setCompany(e.target.value)} />
+      <label className={`flex items-start gap-3 text-xs leading-5 ${muted}`}>
+        <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
+        <span>Yes, email me hair tips, offers, and news from Katie&apos;s. I can unsubscribe anytime.</span>
+      </label>
       <label className={`flex items-start gap-3 text-xs leading-5 ${muted}`}>
         <input type="checkbox" checked={walkInAlerts} onChange={(e) => setWalkInAlerts(e.target.checked)} className="mt-0.5" />
         <span>Also notify me about same-day walk-in openings & fresh bundle restocks.</span>
@@ -61,7 +69,7 @@ export function NewsletterForm({ tone = "light", source = "website" }: { tone?: 
         </p>
       )}
       <p className={`text-[11px] leading-5 ${tone === "dark" ? "text-ivory/45" : "text-espresso/55"}`}>
-        By subscribing, you agree to receive marketing emails. Unsubscribe anytime.
+        We&apos;ll send a confirmation email first. See our <a href="/privacy" className="underline">privacy policy</a>.
       </p>
     </form>
   );

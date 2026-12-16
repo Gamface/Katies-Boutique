@@ -11,8 +11,9 @@ export function SiteFooter() {
           <p className="mt-1 text-xs font-semibold tracking-[0.24em] text-gold">HAIR BOUTIQUE & BEAUTY SUPPLIES</p>
           <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/75">{site.tagline} Trusted Rochester haircare and beauty supplies for over 25 years.</p>
           <div className="mt-5 flex gap-3 text-sm text-gold">
-            <a href={site.socials.instagram} className="hover:text-white">Instagram</a>
-            <a href={site.socials.tiktok} className="hover:text-white">TikTok</a>
+            {site.socials.instagram && <a href={site.socials.instagram} className="hover:text-white">Instagram</a>}
+            {site.socials.tiktok && <a href={site.socials.tiktok} className="hover:text-white">TikTok</a>}
+            {site.socials.facebook && <a href={site.socials.facebook} className="hover:text-white">Facebook</a>}
           </div>
         </div>
 
