@@ -9,7 +9,7 @@ export default function AboutPage() {
     <div className="container-shell py-14 sm:py-20">
       <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
         <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand">
-          <Image src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=80" alt="Healthy styled hair" fill className="object-cover" />
+          <Image src="/images/katie/katie-harvey-portrait.webp" alt="Katie Harvey, owner of Katie's Hair Boutique" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" priority />
         </div>
         <div>
           <p className="eyebrow">Our Story</p>
@@ -23,7 +23,7 @@ export default function AboutPage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-espresso/10 bg-white p-5">
               <h2 className="font-display text-2xl text-espresso">Mrs. Katie</h2>
-              <p className="mt-2 text-sm leading-7 text-espresso/70">Founder and trusted stylist known for warmth, honesty, and healthy-hair care.</p>
+              <p className="mt-2 text-sm leading-7 text-espresso/70">Founder and owner Katie Harvey brings over 50 years of service, and is known for warmth, honesty, and healthy-hair care.</p>
             </div>
             <div className="rounded-2xl border border-espresso/10 bg-white p-5">
               <h2 className="font-display text-2xl text-espresso">Alexis</h2>
