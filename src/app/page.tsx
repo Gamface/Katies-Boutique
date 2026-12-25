@@ -1,12 +1,21 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
-import { bundles, products, services, testimonials, galleryItems } from "@/lib/data";
+import { bundles, services, testimonials, galleryItems } from "@/lib/data";
+import { getDataProvider } from "@/lib/providers";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { ProductImage } from "@/components/product-image";
+
+// Products come from the database, which isn't reachable while the Docker image is built.
+export const dynamic = "force-dynamic";
 
 const trust = ["★ 4.6 Google Rating", "25+ Years in Rochester", "Walk-In Supply Shop", "Wheelchair-Accessible Parking"];
 
-export default function Home() {
+export default async function Home() {
+  const products = await getDataProvider().products.list().catch((err) => {
+    console.error("[home] could not load products", err);
+    return [];
+  });
   const featuredServices = services.slice(0, 8);
   return (
     <>
@@ -120,8 +129,8 @@ export default function Home() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {products.slice(0, 4).map((p) => (
               <Link key={p.slug} href={`/shop/${p.slug}`} className="card group overflow-hidden">
-                <div className="relative aspect-[4/5] bg-sand">
-                  <Image src={p.image} alt={p.name} fill className="object-cover transition duration-500 group-hover:scale-[1.03]" />
+                <div className="relative aspect-square bg-sand">
+                  <ProductImage src={p.image} alt={p.name} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="transition duration-500 group-hover:scale-[1.03]" />
                   {p.usedInSalon && <span className="absolute left-3 top-3 rounded-full bg-espresso/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Salon pick</span>}
                 </div>
                 <div className="p-5">

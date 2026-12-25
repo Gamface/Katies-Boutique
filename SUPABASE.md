@@ -6,8 +6,11 @@ With no Supabase env vars it runs on an **in-memory** provider (demo mode), so `
 ## 1. Create the database
 
 1. Create a Supabase project (hosted at supabase.com, or self-hosted with Docker).
-2. Run the migration: either `supabase db push` with the Supabase CLI, or paste
-   `supabase/migrations/20261208000000_init.sql` into the SQL editor.
+2. Run the migrations: either `supabase db push` with the Supabase CLI, or paste each file into the SQL editor
+   and run it, in this order:
+   1. `supabase/migrations/20261208000000_init.sql`
+   2. `supabase/migrations/20261225000000_products.sql` (shop products, plus the `product-images` storage bucket for photos).
+      If your database is already set up, run just this one, and run it **before** deploying the matching site version.
 3. Seed the launch blog posts: paste `supabase/seed.sql` (regenerate with `node scripts/generate-seed.mjs`).
 
 ## 2. Configure env
@@ -25,7 +28,7 @@ Sign up at `/signup` with Mrs. Katie's and Alexis's emails, then in the SQL edit
 update public.profiles set role = 'admin' where email in ('katie@example.com', 'alexis@example.com');
 ```
 
-They can then open `/admin` (pickup orders, customers, newsletter, blog publishing, and a link to Square for appointments).
+They can then open `/admin` (pickup orders, products, customers, newsletter, blog publishing, and a link to Square for appointments).
 
 ## 4. Optional services
 
@@ -39,6 +42,6 @@ They can then open `/admin` (pickup orders, customers, newsletter, blog publishi
 ## Data model
 
 `profiles` (role) · `customers` (CRM, one per email) · `orders` + `order_items`
-(reserve for pickup) · `newsletter_subscribers` (double opt-in, consent text/time) · `blog_posts` · `agent_api_keys`
+(reserve for pickup) · `products` (managed in `/admin/products`; photos in the public `product-images` bucket) · `newsletter_subscribers` (double opt-in, consent text/time) · `blog_posts` · `agent_api_keys`
 (sha256 hashes) · `audit_log`. RLS is on for every table: customers read their own orders, staff manage
-everything, anon can read published posts only. Public forms write through server routes with the service role.
+everything, anon can read published posts and visible products only. Public forms write through server routes with the service role.

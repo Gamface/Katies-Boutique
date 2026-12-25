@@ -35,26 +35,6 @@ export const bundles = [
   { slug: "healthy-hair-silk-color-reset", maintenanceWeeks: undefined as number | undefined, name: "The Healthy Hair Silk & Color Reset", description: "Design Essentials / Nairobi Hydration Steam Treatment + Trim + Silk Press or Color", price: "Starting at $185", tag: "Healthy Hair First", includes: ["Steam hydration treatment", "Trim/healthy-hair check", "Silk press or color service", "Take-home product recommendation"], stylist: "Mrs. Katie & Alexis" },
 ];
 
-export type Product = {
-  slug: string;
-  name: string;
-  category: "Human Hair & Weaves" | "Professional Haircare Lines" | "Hot Tools & Styling Essentials";
-  price: string;
-  description: string;
-  image: string;
-  stylistPick?: string;
-  usedInSalon: boolean;
-};
-
-export const products: Product[] = [
-  { slug: "brazilian-body-wave-bundles", name: "100% Human Hair Bundles", category: "Human Hair & Weaves", price: "From $79", description: "Bundles in multiple textures and lengths for sew-ins, quick weaves, and custom looks.", image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80", stylistPick: "Alexis's go-to for full sew-ins with natural movement.", usedInSalon: true },
-  { slug: "lace-closure-frontal", name: "Closures & Frontals", category: "Human Hair & Weaves", price: "From $65", description: "Lace closures and frontals matched to your texture for a seamless install.", image: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=900&q=80", stylistPick: "Ask Mrs. Katie to match your texture before you buy.", usedInSalon: true },
-  { slug: "nairobi-haircare", name: "Nairobi Professional Haircare", category: "Professional Haircare Lines", price: "From $14", description: "Salon-grade moisture, protein, and styling essentials trusted in the chair.", image: "https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=900&q=80", stylistPick: "Mrs. Katie's pick for moisture/protein balance between installs.", usedInSalon: true },
-  { slug: "design-essentials", name: "Design Essentials & Matrix", category: "Professional Haircare Lines", price: "From $16", description: "Professional lines for healthy hair maintenance between appointments.", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=80", stylistPick: "Used for silk press prep and healthy-hair maintenance.", usedInSalon: true },
-  { slug: "hot-tools", name: "Hot Tools & Styling Essentials", category: "Hot Tools & Styling Essentials", price: "From $29", description: "Flat irons, blow dryers, edge controls, mousses, and satin hair protection.", image: "https://images.unsplash.com/photo-1522338242992-e1a54906a8da?auto=format&fit=crop&w=900&q=80", stylistPick: "Alexis recommends pairing heat tools with a protectant every time.", usedInSalon: true },
-  { slug: "satin-protection", name: "Satin Bonnets & Edge Wraps", category: "Hot Tools & Styling Essentials", price: "From $12", description: "Protect your style overnight with satin essentials picked by your stylist.", image: "https://images.unsplash.com/photo-1620331311520-246422fd82f9?auto=format&fit=crop&w=900&q=80", stylistPick: "Mrs. Katie's must-have for preserving braids and silk presses overnight.", usedInSalon: true },
-];
-
 export const testimonials = [
   { name: "Rochester Client", quote: "Mrs. Katie makes you feel like family. My sew-in was flawless and my natural hair was cared for underneath.", rating: 5 },
   { name: "Google Reviewer", quote: "Alexis is precise and professional. The shop is clean, welcoming, and they helped me pick the right bundles.", rating: 5 },

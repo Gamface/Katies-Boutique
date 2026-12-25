@@ -1,24 +1,23 @@
-﻿import Image from "next/image";
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound } from "next/navigation";
-import { products } from "@/lib/data";
+import { getDataProvider } from "@/lib/providers";
 import { site } from "@/lib/site";
 import { AddToReserve } from "@/components/add-to-reserve";
+import { ProductImage } from "@/components/product-image";
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
+// Products come from the database, which isn't reachable while the Docker image is built.
+export const dynamic = "force-dynamic";
 
 export default async function ProductPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
-  const product = products.find((p) => p.slug === params.slug);
+  const product = await getDataProvider().products.getBySlug(params.slug);
   if (!product) return notFound();
   return (
     <div className="container-shell py-14 sm:py-20">
       <Link href="/shop" className="text-sm font-medium text-clay hover:text-gold">← Back to supplies</Link>
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand">
-          <Image src={product.image} alt={product.name} fill className="object-cover" priority />
+        <div className="relative aspect-square overflow-hidden rounded-[2rem] bg-sand">
+          <ProductImage src={product.image} alt={product.name} sizes="(min-width: 1024px) 50vw, 100vw" priority />
           {product.usedInSalon && <span className="absolute left-4 top-4 rounded-full bg-espresso/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Used by Mrs. Katie & Alexis</span>}
         </div>
         <div>
