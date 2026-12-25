@@ -1,4 +1,6 @@
 import type { BlogPost } from "@/lib/blog";
+import type { PhotoType } from "@/lib/product-photo";
+import type { Product, ProductInput } from "@/lib/products";
 
 export type SubscriberStatus = "pending_confirmation" | "active" | "unsubscribed";
 export type OrderStatus = "reserved" | "ready" | "picked_up" | "cancelled";
@@ -72,6 +74,15 @@ export interface DataProvider {
     list(opts?: { status?: OrderStatus; limit?: number }): Promise<Order[]>;
     listForEmail(email: string): Promise<Order[]>;
     updateStatus(id: string, status: OrderStatus): Promise<Order | null>;
+  };
+  products: {
+    /** Newest first, with the starter products last. Hidden ones are left out unless asked for. */
+    list(opts?: { includeHidden?: boolean }): Promise<Product[]>;
+    getBySlug(slug: string, opts?: { includeHidden?: boolean }): Promise<Product | null>;
+    create(slug: string, input: ProductInput): Promise<Product>;
+    update(slug: string, patch: Partial<ProductInput>): Promise<Product | null>;
+    /** Stores a photo and returns its public URL. */
+    uploadPhoto(bytes: Uint8Array, type: PhotoType): Promise<string>;
   };
   blog: {
     listPublished(): Promise<BlogPost[]>;

@@ -32,7 +32,8 @@ and `/admin` is open in dev only. Everything else (cart, pickup orders, newslett
 ## Configuration
 
 All settings are in `.env.example` (copy to `.env.local`; never commit real keys). Business details,
-hours and SEO data live in `src/lib/site.ts`; services, bundles and products in `src/lib/data.ts`.
+hours and SEO data live in `src/lib/site.ts`; services and bundles in `src/lib/data.ts`.
+Products are added and edited by staff in `/admin/products`.
 
 **Before launch, fill in the TODOs:** Google review link, social profile URLs,
 exact map coordinates (`site.geo`), and real product/gallery photos (currently Unsplash placeholders).

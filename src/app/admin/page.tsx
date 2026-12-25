@@ -7,14 +7,16 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 export default async function AdminPage() {
   const db = getDataProvider();
-  const [reserved, customers, subs, drafts] = await Promise.all([
+  const [reserved, products, customers, subs, drafts] = await Promise.all([
     db.orders.list({ status: "reserved" }),
+    db.products.list(),
     db.customers.list({ limit: 1000 }),
     db.subscribers.stats(),
     db.blog.list({ status: "review" }),
   ]);
   const cards = [
     { title: "Pickup reservations", value: reserved.length, desc: "Pull from the shelf and mark ready.", href: "/admin/orders" },
+    { title: "Products in the shop", value: products.length, desc: "Add items, change prices and photos, or hide what's out of stock.", href: "/admin/products" },
     { title: "Customers", value: customers.length, desc: "CRM profiles from pickup orders, accounts and signups.", href: "/admin/customers" },
     { title: "Newsletter", value: subs.active, desc: `${subs.pending_confirmation} pending confirmation.`, href: "/admin/newsletter" },
     { title: "Posts in review", value: drafts.length, desc: "Agent/staff drafts ready for a human publish.", href: "/admin/blog" },

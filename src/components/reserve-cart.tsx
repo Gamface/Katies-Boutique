@@ -27,6 +27,10 @@ export function ReserveCart() {
         body: JSON.stringify({ ...form, items: items.map((i) => ({ productSlug: i.productSlug, quantity: i.quantity, variant: i.variant || null })) }),
       });
       const data = await res.json();
+      if (Array.isArray(data.unavailable)) {
+        const names = items.filter((i) => data.unavailable.includes(i.productSlug)).map((i) => i.name);
+        if (names.length) throw new Error(`No longer available: ${Array.from(new Set(names)).join(", ")}. Please remove from your cart, then place your order again.`);
+      }
       if (!res.ok) throw new Error(data.error || "Something went wrong");
       clear();
       setStatus("done");

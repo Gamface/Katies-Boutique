@@ -1,9 +1,10 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BlogPost } from "@/lib/blog";
+import { formatPrice, type Product, type ProductInput } from "@/lib/products";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import type { Customer, CustomerInput, DataProvider, Order, OrderStatus, Subscriber } from "./types";
-import { newToken, normalizeEmail, sha256 } from "./util";
+import { newId, newToken, normalizeEmail, sha256 } from "./util";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
@@ -81,6 +82,36 @@ const fromPost = (p: Partial<BlogPost>): Row => {
   if (p.tags !== undefined) out.tags = p.tags;
   if (p.body !== undefined) out.body = p.body;
   if (p.source !== undefined) out.source = p.source;
+  return out;
+};
+
+const PRODUCT_PHOTO_BUCKET = "product-images";
+
+const toProduct = (r: Row): Product => ({
+  slug: r.slug,
+  name: r.name,
+  category: r.category,
+  priceCents: r.price_cents,
+  priceFrom: r.price_from,
+  price: formatPrice(r.price_cents, r.price_from),
+  description: r.description,
+  image: r.image_url,
+  stylistPick: r.stylist_pick,
+  usedInSalon: r.used_in_salon,
+  hidden: r.hidden,
+});
+
+const fromProduct = (p: Partial<ProductInput>): Row => {
+  const out: Row = {};
+  if (p.name !== undefined) out.name = p.name;
+  if (p.category !== undefined) out.category = p.category;
+  if (p.priceCents !== undefined) out.price_cents = p.priceCents;
+  if (p.priceFrom !== undefined) out.price_from = p.priceFrom;
+  if (p.description !== undefined) out.description = p.description;
+  if (p.image !== undefined) out.image_url = p.image;
+  if (p.stylistPick !== undefined) out.stylist_pick = p.stylistPick;
+  if (p.usedInSalon !== undefined) out.used_in_salon = p.usedInSalon;
+  if (p.hidden !== undefined) out.hidden = p.hidden;
   return out;
 };
 
@@ -208,6 +239,33 @@ export const supabaseProvider: DataProvider = {
     async updateStatus(id, status: OrderStatus) {
       const rows = check(await db().from("orders").update({ status }).eq("id", id).select(ORDER_SELECT)) as Row[];
       return rows[0] ? toOrder(rows[0]) : null;
+    },
+  },
+  products: {
+    async list(opts = {}) {
+      let q = db().from("products").select("*").order("sort_order").order("created_at", { ascending: false });
+      if (!opts.includeHidden) q = q.eq("hidden", false);
+      return (check(await q) as Row[]).map(toProduct);
+    },
+    async getBySlug(slug, opts = {}) {
+      let q = db().from("products").select("*").eq("slug", slug);
+      if (!opts.includeHidden) q = q.eq("hidden", false);
+      const row = check(await q.maybeSingle()) as Row | null;
+      return row ? toProduct(row) : null;
+    },
+    async create(slug, input) {
+      return toProduct(check(await db().from("products").insert({ slug, ...fromProduct(input) }).select("*").single()));
+    },
+    async update(slug, patch) {
+      const rows = check(await db().from("products").update(fromProduct(patch)).eq("slug", slug).select("*")) as Row[];
+      return rows[0] ? toProduct(rows[0]) : null;
+    },
+    async uploadPhoto(bytes, type) {
+      const bucket = db().storage.from(PRODUCT_PHOTO_BUCKET);
+      const path = `${newId()}.${type.ext}`; // new name per upload, so a replaced photo is never served from an old cache
+      const { error } = await bucket.upload(path, bytes, { contentType: type.contentType, cacheControl: "31536000" });
+      if (error) throw new Error(`Supabase storage: ${error.message}`);
+      return bucket.getPublicUrl(path).data.publicUrl;
     },
   },
   blog: {

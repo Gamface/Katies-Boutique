@@ -1,4 +1,5 @@
 import { seedPosts, type BlogPost } from "@/lib/blog";
+import { formatPrice, seedProducts, type Product } from "@/lib/products";
 import type { AgentKey, AuditEntry, Customer, DataProvider, Order, Subscriber } from "./types";
 import { newId, newToken, normalizeEmail, sha256 } from "./util";
 
@@ -10,6 +11,7 @@ type Store = {
   customers: Customer[];
   subscribers: (Subscriber & { confirmToken: string | null })[];
   orders: Order[];
+  products: Product[];
   posts: BlogPost[];
   audit: (AuditEntry & { createdAt: string })[];
 };
@@ -17,7 +19,7 @@ type Store = {
 const g = globalThis as unknown as { __katiesMemoryStore?: Store };
 function store(): Store {
   if (!g.__katiesMemoryStore) {
-    g.__katiesMemoryStore = { customers: [], subscribers: [], orders: [], posts: seedPosts.map((p) => ({ ...p, source: p.source || "human" })), audit: [] };
+    g.__katiesMemoryStore = { customers: [], subscribers: [], orders: [], products: seedProducts.map((p) => ({ ...p })), posts: seedPosts.map((p) => ({ ...p, source: p.source || "human" })), audit: [] };
   }
   return g.__katiesMemoryStore;
 }
@@ -122,6 +124,32 @@ export const memoryProvider: DataProvider = {
       if (!o) return null;
       o.status = status;
       return o;
+    },
+  },
+  products: {
+    async list(opts = {}) {
+      return store().products.filter((p) => opts.includeHidden || !p.hidden);
+    },
+    async getBySlug(slug, opts = {}) {
+      return store().products.find((p) => p.slug === slug && (opts.includeHidden || !p.hidden)) ?? null;
+    },
+    async create(slug, input) {
+      const s = store();
+      if (s.products.some((p) => p.slug === slug)) throw new Error(`Product ${slug} already exists`);
+      const product = { ...input, slug, price: formatPrice(input.priceCents, input.priceFrom) };
+      s.products.unshift(product);
+      return product;
+    },
+    async update(slug, patch) {
+      const s = store();
+      const idx = s.products.findIndex((p) => p.slug === slug);
+      if (idx < 0) return null;
+      const next = { ...s.products[idx], ...patch };
+      s.products[idx] = { ...next, price: formatPrice(next.priceCents, next.priceFrom) };
+      return s.products[idx];
+    },
+    async uploadPhoto(bytes, type) {
+      return `data:${type.contentType};base64,${Buffer.from(bytes).toString("base64")}`;
     },
   },
   blog: {
