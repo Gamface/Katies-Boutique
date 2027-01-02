@@ -18,7 +18,14 @@ export type ProductInput = {
   usedInSalon: boolean;
   /** Hidden products stay in the admin area but leave the shop, sitemap and checkout. */
   hidden: boolean;
+  /** How many are free to sell. null = not counted, so it never sells out. */
+  stock: number | null;
 };
+
+/** The most a customer can order of one product at a time. */
+export const MAX_ORDER_QUANTITY = 20;
+/** At or below this, the product page says how many are left. */
+export const LOW_STOCK = 5;
 
 export type Product = ProductInput & {
   /** Web address of the product (/shop/<slug>). Set once, so saved links and carts keep working after a rename. */
@@ -46,6 +53,15 @@ export function parsePriceCents(value: string): number | null {
   return cents > 0 && cents <= MAX_PRICE_CENTS ? cents : null;
 }
 
+/** Reads a typed stock count. Blank = not counted (null); undefined = not a whole number from 0 to 99,999. */
+export function parseStock(value: string): number | null | undefined {
+  const cleaned = value.trim();
+  if (!cleaned) return null;
+  return /^\d{1,5}$/.test(cleaned) ? Number(cleaned) : undefined;
+}
+
+export const stockInputValue = (stock: number | null) => (stock === null ? "" : String(stock));
+
 export function slugify(name: string): string {
   const slug = name
     .normalize("NFKD")
@@ -59,12 +75,13 @@ export function slugify(name: string): string {
 
 const photo = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
 
-const starter = (slug: string, p: Omit<ProductInput, "priceFrom" | "usedInSalon" | "hidden">): Product => ({
+const starter = (slug: string, p: Omit<ProductInput, "priceFrom" | "usedInSalon" | "hidden" | "stock">): Product => ({
   ...p,
   slug,
   priceFrom: true,
   usedInSalon: true,
   hidden: false,
+  stock: null,
   price: formatPrice(p.priceCents, true),
 });
 
@@ -81,6 +98,7 @@ const shelfItem = (slug: string, name: string, description: string, category: Pr
   stylistPick: null,
   usedInSalon: false,
   hidden: false,
+  stock: null,
 });
 
 /**

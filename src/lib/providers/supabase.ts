@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BlogPost } from "@/lib/blog";
 import { formatPrice, type Product, type ProductInput } from "@/lib/products";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import type { Customer, CustomerInput, DataProvider, Order, OrderStatus, Subscriber } from "./types";
+import { OutOfStockError, type Customer, type CustomerInput, type DataProvider, type Order, type OrderStatus, type Subscriber } from "./types";
 import { newId, newToken, normalizeEmail, sha256 } from "./util";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -99,6 +99,7 @@ const toProduct = (r: Row): Product => ({
   stylistPick: r.stylist_pick,
   usedInSalon: r.used_in_salon,
   hidden: r.hidden,
+  stock: r.stock ?? null,
 });
 
 const fromProduct = (p: Partial<ProductInput>): Row => {
@@ -112,6 +113,7 @@ const fromProduct = (p: Partial<ProductInput>): Row => {
   if (p.stylistPick !== undefined) out.stylist_pick = p.stylistPick;
   if (p.usedInSalon !== undefined) out.used_in_salon = p.usedInSalon;
   if (p.hidden !== undefined) out.hidden = p.hidden;
+  if (p.stock !== undefined) out.stock = p.stock;
   return out;
 };
 
@@ -216,15 +218,14 @@ export const supabaseProvider: DataProvider = {
   orders: {
     async create(input) {
       const c = await upsertCustomer(input.customer);
-      const order = check(
-        await db().from("orders").insert({ customer_id: c.id, pickup_date: input.pickupDate, notes: input.notes }).select("id").single(),
-      ) as Row;
-      check(
-        await db()
-          .from("order_items")
-          .insert(input.items.map((i) => ({ order_id: order.id, product_slug: i.productSlug, name: i.name, quantity: i.quantity, variant: i.variant, price_label: i.priceLabel }))),
-      );
-      return toOrder(check(await db().from("orders").select(ORDER_SELECT).eq("id", order.id).single()));
+      const placed = await db().rpc("place_order", {
+        p_customer_id: c.id,
+        p_pickup_date: input.pickupDate,
+        p_notes: input.notes,
+        p_items: input.items.map((i) => ({ product_slug: i.productSlug, name: i.name, quantity: i.quantity, variant: i.variant, price_label: i.priceLabel })),
+      });
+      if (placed.error?.message === "out_of_stock") throw new OutOfStockError(JSON.parse(placed.error.details));
+      return toOrder(check(await db().from("orders").select(ORDER_SELECT).eq("id", check(placed)).single()));
     },
     async list(opts = {}) {
       let q = db().from("orders").select(ORDER_SELECT).order("created_at", { ascending: false }).limit(opts.limit ?? 200);
@@ -237,8 +238,8 @@ export const supabaseProvider: DataProvider = {
       return (check(await db().from("orders").select(ORDER_SELECT).in("customer_id", ids).order("created_at", { ascending: false })) as Row[]).map(toOrder);
     },
     async updateStatus(id, status: OrderStatus) {
-      const rows = check(await db().from("orders").update({ status }).eq("id", id).select(ORDER_SELECT)) as Row[];
-      return rows[0] ? toOrder(rows[0]) : null;
+      const found = check(await db().rpc("set_order_status", { p_order_id: id, p_status: status }));
+      return found ? toOrder(check(await db().from("orders").select(ORDER_SELECT).eq("id", id).single())) : null;
     },
   },
   products: {

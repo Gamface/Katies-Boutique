@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { saveProductAction } from "@/lib/actions/products";
-import { priceInputValue, productCategories, type Product } from "@/lib/products";
+import { priceInputValue, productCategories, stockInputValue, type Product } from "@/lib/products";
 import { ProductImage } from "@/components/product-image";
 
 const field = "w-full rounded-xl border border-espresso/15 bg-white px-4 py-3 text-sm outline-none focus:border-gold";
@@ -92,6 +92,12 @@ export function ProductForm({ product }: { product?: Product }) {
             <input type="checkbox" name="priceFrom" defaultChecked={product?.priceFrom} className="mt-1 accent-clay" />
             <span>Price varies by length, size or brand (shows as &ldquo;From $…&rdquo;)</span>
           </label>
+        </div>
+        <div>
+          <label className={label} htmlFor="stock">How many you have (optional)</label>
+          {product && <input type="hidden" name="stockBefore" value={stockInputValue(product.stock)} />}
+          <input id="stock" name="stock" inputMode="numeric" maxLength={5} defaultValue={product && stockInputValue(product.stock)} placeholder="e.g. 12" className={field} />
+          <p className="mt-2 text-xs leading-5 text-espresso/55">Website orders lower this for you. At 0 the shop says &ldquo;Out of stock&rdquo;. Leave it blank if you don&apos;t want to count this item.</p>
         </div>
         <div>
           <label className={label} htmlFor="description">Description</label>

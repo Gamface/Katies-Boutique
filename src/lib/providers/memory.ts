@@ -1,6 +1,6 @@
 import { seedPosts, type BlogPost } from "@/lib/blog";
 import { formatPrice, seedProducts, type Product } from "@/lib/products";
-import type { AgentKey, AuditEntry, Customer, DataProvider, Order, Subscriber } from "./types";
+import { OutOfStockError, type AgentKey, type AuditEntry, type Customer, type DataProvider, type Order, type Subscriber } from "./types";
 import { newId, newToken, normalizeEmail, sha256 } from "./util";
 
 /**
@@ -11,6 +11,8 @@ type Store = {
   customers: Customer[];
   subscribers: (Subscriber & { confirmToken: string | null })[];
   orders: Order[];
+  /** Per order id: how many of each product it took off the stock count. */
+  stockTaken: Record<string, Record<string, number>>;
   products: Product[];
   posts: BlogPost[];
   audit: (AuditEntry & { createdAt: string })[];
@@ -19,7 +21,7 @@ type Store = {
 const g = globalThis as unknown as { __katiesMemoryStore?: Store };
 function store(): Store {
   if (!g.__katiesMemoryStore) {
-    g.__katiesMemoryStore = { customers: [], subscribers: [], orders: [], products: seedProducts.map((p) => ({ ...p })), posts: seedPosts.map((p) => ({ ...p, source: p.source || "human" })), audit: [] };
+    g.__katiesMemoryStore = { customers: [], subscribers: [], orders: [], stockTaken: {}, products: seedProducts.map((p) => ({ ...p })), posts: seedPosts.map((p) => ({ ...p, source: p.source || "human" })), audit: [] };
   }
   return g.__katiesMemoryStore;
 }
@@ -31,6 +33,29 @@ const stripToken = (sub: Subscriber & { confirmToken: string | null }): Subscrib
   delete copy.confirmToken;
   return copy as Subscriber;
 };
+
+/** Takes an order's items off the stock counts, as far as they go, and remembers how many. */
+function takeStock(order: Order) {
+  const s = store();
+  const taken: Record<string, number> = {};
+  for (const i of order.items) {
+    const p = s.products.find((x) => x.slug === i.productSlug);
+    if (!p || p.stock === null) continue;
+    const n = Math.min(p.stock, i.quantity);
+    p.stock -= n;
+    taken[p.slug] = (taken[p.slug] ?? 0) + n;
+  }
+  s.stockTaken[order.id] = taken;
+}
+
+function returnStock(order: Order) {
+  const s = store();
+  for (const [slug, n] of Object.entries(s.stockTaken[order.id] ?? {})) {
+    const p = s.products.find((x) => x.slug === slug);
+    if (p && p.stock !== null) p.stock += n;
+  }
+  delete s.stockTaken[order.id];
+}
 
 export const memoryProvider: DataProvider = {
   name: "memory",
@@ -107,9 +132,14 @@ export const memoryProvider: DataProvider = {
   },
   orders: {
     async create(input) {
+      const wanted: Record<string, number> = {};
+      for (const i of input.items) wanted[i.productSlug] = (wanted[i.productSlug] ?? 0) + i.quantity;
+      const short = store().products.flatMap((p) => (p.stock !== null && p.stock < (wanted[p.slug] ?? 0) ? [{ slug: p.slug, left: p.stock }] : []));
+      if (short.length) throw new OutOfStockError(short);
       const c = await memoryProvider.customers.upsertByEmail(input.customer);
       const o: Order = { id: newId(), customerId: c.id, customerName: c.fullName, customerEmail: c.email, customerPhone: c.phone, status: "reserved", pickupDate: input.pickupDate, notes: input.notes, items: input.items, createdAt: now() };
       store().orders.push(o);
+      takeStock(o);
       return o;
     },
     async list(opts = {}) {
@@ -122,6 +152,8 @@ export const memoryProvider: DataProvider = {
     async updateStatus(id, status) {
       const o = store().orders.find((x) => x.id === id);
       if (!o) return null;
+      if (status === "cancelled" && o.status !== "cancelled") returnStock(o);
+      if (status !== "cancelled" && o.status === "cancelled") takeStock(o);
       o.status = status;
       return o;
     },

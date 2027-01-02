@@ -34,7 +34,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
                 : "Buy now and pick up in store, or shop in person. Call or stop by and we'll match the right texture, length, and product for your style — ready at your chair with $0 shipping."}
             </p>
             <div className="mt-5">
-              <AddToReserve productSlug={product.slug} name={product.name} priceLabel={product.price} />
+              <AddToReserve productSlug={product.slug} name={product.name} priceLabel={product.price} stock={product.stock} />
             </div>
             <div className="mt-5 flex flex-wrap gap-4 text-sm">
               <a href={site.phoneHref} className="font-semibold text-clay underline">Or call: {site.phone}</a>
