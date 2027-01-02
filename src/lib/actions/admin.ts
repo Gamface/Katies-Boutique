@@ -12,7 +12,7 @@ export async function updateOrderStatusAction(formData: FormData) {
   const db = getDataProvider();
   await db.orders.updateStatus(id, status);
   await db.audit.log({ actorType: "staff", actorId: user.id, action: `order.${status}`, entity: "order", entityId: id });
-  revalidatePath("/admin/orders");
+  revalidatePath("/", "layout"); // cancelling also changes stock in the shop
 }
 
 export async function publishPostAction(formData: FormData) {

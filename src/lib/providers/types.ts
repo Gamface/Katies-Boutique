@@ -52,6 +52,13 @@ export type Order = {
 
 export type OrderInput = { customer: CustomerInput; pickupDate: string | null; notes: string | null; items: OrderItem[] };
 
+/** Thrown by orders.create when the shop has fewer than the customer asked for. Nothing is saved. */
+export class OutOfStockError extends Error {
+  constructor(readonly short: { slug: string; left: number }[]) {
+    super("out_of_stock");
+  }
+}
+
 export type AuditEntry = { actorType: "agent" | "staff" | "system" | "customer"; actorId: string | null; action: string; entity: string; entityId: string | null; payload?: unknown };
 
 export type AgentKey = { id: string; name: string; scopes: string[] };
@@ -70,9 +77,11 @@ export interface DataProvider {
     stats(): Promise<Record<SubscriberStatus, number>>;
   };
   orders: {
+    /** Takes the items off the stock counts. Throws OutOfStockError when there aren't enough. */
     create(input: OrderInput): Promise<Order>;
     list(opts?: { status?: OrderStatus; limit?: number }): Promise<Order[]>;
     listForEmail(email: string): Promise<Order[]>;
+    /** Cancelling puts the items back in stock; un-cancelling takes them off again. */
     updateStatus(id: string, status: OrderStatus): Promise<Order | null>;
   };
   products: {

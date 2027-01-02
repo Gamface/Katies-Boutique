@@ -27,6 +27,25 @@ describe("memory provider", () => {
     expect((await db.orders.updateStatus(o.id, "ready"))?.status).toBe("ready");
   });
 
+  it("lowers stock with each order and puts it back when cancelled", async () => {
+    const slug = "hot-tools";
+    const stock = async () => (await db.products.getBySlug(slug))?.stock;
+    const order = (...quantities: number[]) => db.orders.create({ customer: { email: "stock@example.com" }, pickupDate: null, notes: null, items: quantities.map((quantity) => ({ productSlug: slug, name: "Hot Tools", quantity, variant: null, priceLabel: null })) });
+    await db.products.update(slug, { stock: 3 });
+    await expect(order(2, 2)).rejects.toMatchObject({ short: [{ slug, left: 3 }] });
+    const o = await order(1, 1);
+    expect(await stock()).toBe(1);
+    await db.orders.updateStatus(o.id, "cancelled");
+    await db.orders.updateStatus(o.id, "cancelled");
+    expect(await stock()).toBe(3);
+    await db.orders.updateStatus(o.id, "reserved");
+    await db.orders.updateStatus(o.id, "picked_up");
+    expect(await stock()).toBe(1);
+    await db.products.update(slug, { stock: null });
+    await order(20);
+    expect(await stock()).toBeNull();
+  });
+
   it("answers the daily database ping", async () => {
     await expect(db.ping()).resolves.toBeUndefined();
   });

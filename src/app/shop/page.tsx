@@ -53,7 +53,7 @@ export default async function ShopPage() {
                   <div className="mt-4 flex items-center justify-between">
                     <span className="font-semibold text-espresso">{p.price}</span>
                     <span className="flex items-center gap-4">
-                      <AddToReserve compact productSlug={p.slug} name={p.name} priceLabel={p.price} />
+                      <AddToReserve compact productSlug={p.slug} name={p.name} priceLabel={p.price} stock={p.stock} />
                       <span className="text-sm font-semibold text-clay">View →</span>
                     </span>
                   </div>

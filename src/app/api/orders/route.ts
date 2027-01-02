@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { limitRequest } from "@/lib/rate-limit";
-import { getDataProvider } from "@/lib/providers";
+import { getDataProvider, OutOfStockError } from "@/lib/providers";
 import { sendEmail } from "@/lib/providers/email";
-import type { Product } from "@/lib/products";
+import { MAX_ORDER_QUANTITY, type Product } from "@/lib/products";
 import { isBot, isEmail, optStr, phone, str } from "@/lib/validate";
 import { parseDate } from "@/lib/dates";
 import { site } from "@/lib/site";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
         unavailable.push(slug);
         return null;
       }
-      const quantity = Math.min(Math.max(Math.floor(Number(i.quantity) || 1), 1), 20);
+      const quantity = Math.min(Math.max(Math.floor(Number(i.quantity) || 1), 1), MAX_ORDER_QUANTITY);
       return { productSlug: product.slug, name: product.name, quantity, variant: optStr(i.variant, 120), priceLabel: product.price };
     })
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
@@ -66,6 +66,13 @@ export async function POST(request: Request) {
     }).catch((e) => console.error("[orders] confirmation email failed", e));
     return NextResponse.json({ ok: true, order: { id: order.id, status: order.status, items: order.items.length } }, { status: 201 });
   } catch (err) {
+    if (err instanceof OutOfStockError) {
+      const lines = err.short.map(({ slug, left }) => {
+        const name = items.find((i) => i.productSlug === slug)?.name ?? slug;
+        return left ? `We only have ${left} of ${name}.` : `${name} is out of stock.`;
+      });
+      return NextResponse.json({ error: `${lines.join(" ")} Please update your cart, then place your order again.` }, { status: 409 });
+    }
     console.error("[orders] create failed", err);
     return NextResponse.json({ error: `Could not save your reservation. Please call ${site.phone}.` }, { status: 500 });
   }

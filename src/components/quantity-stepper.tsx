@@ -1,6 +1,8 @@
 "use client";
 
-export function QuantityStepper({ value, onChange, label = "Quantity", max = 20 }: { value: number; onChange: (n: number) => void; label?: string; max?: number }) {
+import { MAX_ORDER_QUANTITY } from "@/lib/products";
+
+export function QuantityStepper({ value, onChange, label = "Quantity", max = MAX_ORDER_QUANTITY }: { value: number; onChange: (n: number) => void; label?: string; max?: number }) {
   const set = (n: number) => onChange(Math.min(Math.max(Math.floor(n) || 1, 1), max));
   return (
     <div className="inline-flex items-center rounded-full border border-espresso/15 bg-white" role="group" aria-label={label}>

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { detectPhotoType } from "@/lib/product-photo";
-import { formatPrice, parsePriceCents, priceInputValue, slugify, type ProductInput } from "@/lib/products";
+import { formatPrice, parsePriceCents, parseStock, priceInputValue, slugify, type ProductInput } from "@/lib/products";
 import { memoryProvider as db } from "@/lib/providers/memory";
 
-const input: ProductInput = { name: "Satin Pillowcase", category: "Hot Tools & Styling Essentials", priceCents: 1250, priceFrom: false, description: "Soft.", image: "", stylistPick: null, usedInSalon: false, hidden: false };
+const input: ProductInput = { name: "Satin Pillowcase", category: "Hot Tools & Styling Essentials", priceCents: 1250, priceFrom: false, description: "Soft.", image: "", stylistPick: null, usedInSalon: false, hidden: false, stock: null };
 
 describe("product prices", () => {
   it("reads what staff type", () => {
@@ -22,6 +22,13 @@ describe("product prices", () => {
     expect(priceInputValue(null)).toBe("");
     for (const cents of [7900, 1250, 1999]) expect(parsePriceCents(priceInputValue(cents))).toBe(cents);
   });
+});
+
+it("reads typed stock counts", () => {
+  expect(parseStock(" 12 ")).toBe(12);
+  expect(parseStock("0")).toBe(0);
+  expect(parseStock("")).toBeNull();
+  for (const bad of ["-1", "1.5", "abc", "100000"]) expect(parseStock(bad)).toBeUndefined();
 });
 
 it("makes readable product addresses", () => {
