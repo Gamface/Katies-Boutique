@@ -1,6 +1,6 @@
 /** Shop products: types, starter items and the small helpers shared by the admin form, shop pages and data providers. */
 
-export const productCategories = ["Human Hair & Weaves", "Professional Haircare Lines", "Hot Tools & Styling Essentials"] as const;
+export const productCategories = ["Human Hair & Weaves", "Braiding Hair & Wigs", "Professional Haircare Lines", "Hot Tools & Styling Essentials"] as const;
 export type ProductCategory = (typeof productCategories)[number];
 
 /** What staff can set on a product. */
