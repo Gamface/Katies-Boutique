@@ -43,15 +43,16 @@ export default async function Home() {
           <div className="relative">
             <div className="grid grid-cols-2 gap-4">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand">
-                <Image src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=80" alt="Finished sleek hair style" fill className="object-cover" priority />
+                <Image src="/images/katie/katie-harvey-portrait.webp" alt="Katie Harvey, owner of Katie's Hair Boutique" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" priority />
               </div>
               <div className="relative mt-10 aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand">
-                <Image src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=1000&q=80" alt="Salon beauty supply shelves" fill className="object-cover" />
+                <Image src="/images/katie/katie-harvey-styling.webp" alt="Katie parting and styling a client's natural hair" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
               </div>
             </div>
-            <div className="absolute -bottom-5 left-4 rounded-2xl border border-gold/30 bg-espresso px-5 py-4 text-ivory shadow-soft">
+            <div className="absolute -bottom-12 left-4 rounded-2xl border border-gold/30 bg-espresso px-4 py-3 sm:-bottom-5 sm:px-5 sm:py-4 text-ivory shadow-soft">
               <div className="text-xs font-semibold tracking-[0.2em] text-gold">EST. ROCHESTER, NY</div>
               <div className="mt-1 font-display text-2xl">Mrs. Katie & Alexis</div>
+              <div className="mt-1 text-sm text-ivory/80">Mrs. Katie: over 50 years of service</div>
             </div>
           </div>
         </div>
